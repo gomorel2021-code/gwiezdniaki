@@ -1,7 +1,7 @@
 # Wiadomość do rodziców testerów
 
 Do wysłania SMS-em, na Messengerze albo w mailu rodzicom 2–3 kolegów, którzy będą testować konta.
-Zanim zaczną: uzupełnij {{ADMIN}} i {{EMAIL}}.
+Dane kontaktowe są już uzupełnione.
 
 ---
 
@@ -25,8 +25,8 @@ Link do gry dla testerów: https://gomorel2021-code.github.io/gwiezdniaki/?baza=
 Czy wyraża Pan/Pani zgodę na założenie konta przez {imię dziecka}? Wystarczy odpisać „zgoda”. W razie pytań — chętnie odpowiem.
 
 Pozdrawiam,
-{{ADMIN}}
-{{EMAIL}}
+Marcin Wróbel
+gomorel2021@gmail.com
 
 ---
 
