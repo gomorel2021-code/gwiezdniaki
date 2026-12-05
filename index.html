@@ -1359,7 +1359,7 @@ const walkable=(x,y)=>{const t=tileAt(x,y);if(PASS.includes(t))return true;const
    Zasada: zapis z nowszym czasem (S.upd) wygrywa.
    Rozmowa z bazą to zwykłe zapytania HTTP (fetch) do API Supabase:
    /auth/v1/... — konta i logowanie, /rest/v1/zapisy — tabela z zapisami. */
-const CLOUD_PROD=null; // projekt w chmurze (UE): {url:'https://xxxx.supabase.co',key:'sb_publishable_...'} — klucz publishable jest publiczny
+const CLOUD_PROD={url:'https://brhqsoownworvlbarrzy.supabase.co',key:'sb_publishable_KtfAHplUaSQPYHVNEojQfg_H_JI3HSV'}; // projekt w chmurze (Frankfurt) — klucz publishable jest publiczny z założenia
 const CLOUD_LOCAL={url:'http://127.0.0.1:54321',key:'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'}; // publiczny klucz LOKALNEJ bazy (taki sam u każdego)
 // Kto widzi przycisk konta:
 //  ?baza=chmura  — testerzy (specjalny link), ?baza=lokalna — baza w Dockerze, ?baza=wylacz — powrót do gry bez konta.
