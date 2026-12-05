@@ -83,6 +83,23 @@ Test: `npm run test:cloud` — dwie przeglądarki (dwa „urządzenia”) i jedn
 zakłada konto, zapisuje grę, loguje się na drugim urządzeniu, sprawdza złe hasło
 i to, że nowszy zapis wygrywa.
 
+## Baza w chmurze
+
+- Projekt Supabase `gwiezdniaki`, region **eu-west-1 (Irlandia, UE)**, plan Free.
+- Panel: https://supabase.com/dashboard/project/brhqsoownworvlbarrzy
+- Link dla testerów (kolegów): https://gomorel2021-code.github.io/gwiezdniaki/?baza=chmura
+  — zwykły link dalej działa bez konta. Dla wszystkich włączymy konta zmianą
+  `CLOUD_DLA_WSZYSTKICH=true` w `index.html` (dopiero po stronie prywatności i zgodach rodziców).
+- **Migracje wgrywa CI** (zadanie „Migracje bazy w chmurze”): nowy plik w
+  `supabase/migrations` → `git push` → testy → `supabase db push --remote` → publikacja gry.
+  Nigdy nie zmieniaj tabel ręcznie w panelu — tylko migracjami!
+- Sekrety CI (Settings → Secrets and variables → Actions): `SUPABASE_ACCESS_TOKEN`,
+  `SUPABASE_DB_PASSWORD`; zmienna `SUPABASE_PROJECT_REF`. Sekretów nie wklejamy nigdzie indziej.
+- Testy na prawdziwej chmurze (zakładają konta testowe — potem usuń je w panelu: Authentication → Users):
+  - `SUPABASE_URL=https://brhqsoownworvlbarrzy.supabase.co SUPABASE_KEY=<klucz publishable> node tests/db.mjs`
+  - `BAZA=chmura node tests/cloud.mjs`
+- Darmowy projekt usypia się po 7 dniach bez ruchu — wybudzasz go w panelu (dane zostają).
+
 ## Ćwiczenia
 
 1. Uruchom `npm run test:db`, potem otwórz Studio → `zapisy`. Kto tam jest?
@@ -100,5 +117,5 @@ i to, że nowszy zapis wygrywa.
    gra trafia pod link tylko wtedy, gdy testy gry I bazy są zielone
    (zakładka *Actions* na GitHubie)
 3. ✅ Gra ma logowanie (nick + hasło) i zapis w chmurze (lokalnie + chmura, nowszy wygrywa) — na razie z lokalną bazą
-4. Projekt Supabase w chmurze (region UE) — dopiero gdy wszystko działa lokalnie
+4. ✅ Projekt Supabase w chmurze (Irlandia, UE), migracje wgrywane przez CI, link dla testerów `?baza=chmura`
 5. Przed kontami kolegów: wiadomość do rodziców i strona prywatności

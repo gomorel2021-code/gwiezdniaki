@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = await readFile(path.join(root, 'index.html'));
 const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/?baza=lokalna`;
+const url = `http://127.0.0.1:${server.address().port}/?baza=${process.env.BAZA || 'lokalna'}`; // BAZA=chmura — test na bazie w chmurze
 
 let failed = false;
 const check = (ok, msg, extra) => { console.log(`${ok ? '✔' : '❌'} ${msg}`); if (!ok) { failed = true; if (extra !== undefined) console.log('   ', JSON.stringify(extra)); } };
