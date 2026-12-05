@@ -86,7 +86,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 .dexGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1cqw}
 .dexC{background:#fff;border:.25cqw solid #d9d2c0;border-radius:1cqw;text-align:center;padding:.6cqw;font-size:2cqw}
 .dexC img{width:8cqw;height:8cqw;image-rendering:pixelated}
-.menuCards.menuSlots{top:42%;bottom:4%;left:5%;right:5%}
+.menuCards.menuSlots{top:42%;bottom:4%;left:5%;right:5%;grid-auto-rows:1fr}
+.menuCards.menuSlots.acct{grid-template-rows:1fr auto;grid-auto-rows:auto}
+.menuSlots.acct .mi:nth-child(4){grid-column:1/-1;flex-direction:row;gap:.6cqw;padding:.6cqw 1.2cqw;font-size:2.4cqw}
+.loginPanel input{margin:.3cqw 0}
+.loginPanel .lmsg{max-width:90%}
 .slotPlus{font-size:9cqw;line-height:1;color:#9aa6c0}
 .qhead{margin:1.2cqw 0 .3cqw;color:#3d5a8a;font-size:2.9cqw}
 .evoTag{background:#d9c8ff;color:#3a1a7a}
@@ -122,7 +126,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 <div id="wrap">
  <div id="game">
   <canvas id="cv" width="240" height="160"></canvas>
-  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">Dżungla · Pustynia · Łąka · Bagno · Góry</div><div class="ver">v0.3</div></div>
+  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">Dżungla · Pustynia · Łąka · Bagno · Góry</div><div class="ver">v0.4</div></div>
   <div id="hud"><span class="pill" id="hudQuest"></span><span class="pill" id="hudWarm" style="display:none"></span><span class="pill" id="hudSearch">🔍 Szukaj [F]</span><span class="pill" id="hudMenu">☰ Menu [M]</span></div>
   <div id="eBox" class="box bbox"><div class="nameRow"><span id="eName"></span><span id="eLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="eHp"></i></div></div><span id="eEl" class="elTag"></span></div>
   <div id="pBox" class="box bbox"><div class="nameRow"><span id="pName"></span><span id="pLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="pHp"></i></div></div><div class="hpNum" id="pHpN"></div><div class="bar expBar"><i id="pExp"></i></div></div>
@@ -1348,15 +1352,92 @@ const walkable=(x,y)=>{const t=tileAt(x,y);if(PASS.includes(t))return true;const
 
 /* ---------- STAN GRY ---------- */
 /* Niezależne zapisy: każdy domownik ma swój slot */
-const SLOTS=3;const slotKey=i=>'gwiezdniaki_slot_'+(i+1);let SLOT=null;
+/* ---------- KONTO I ZAPIS W CHMURZE (Supabase) ----------
+   Gra działa bez internetu i bez konta — zapisy są wtedy tylko w przeglądarce.
+   Gdy podłączona jest baza, gracz może się zalogować (nick + hasło, bez e-maila):
+   jego zapisy trafiają też do chmury, więc może grać na kilku urządzeniach.
+   Zasada: zapis z nowszym czasem (S.upd) wygrywa.
+   Rozmowa z bazą to zwykłe zapytania HTTP (fetch) do API Supabase:
+   /auth/v1/... — konta i logowanie, /rest/v1/zapisy — tabela z zapisami. */
+const CLOUD_PROD=null; // po założeniu projektu w chmurze: {url:'https://xxxx.supabase.co',key:'sb_publishable_...'}
+const CLOUD_LOCAL={url:'http://127.0.0.1:54321',key:'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'}; // publiczny klucz LOKALNEJ bazy (taki sam u każdego)
+const CLOUD=(()=>{try{const q=new URLSearchParams(location.search).get('baza');
+  if(q==='lokalna')localStorage.setItem('gwiezdniaki_baza','lokalna');else if(q==='wylacz')localStorage.removeItem('gwiezdniaki_baza');
+  return localStorage.getItem('gwiezdniaki_baza')==='lokalna'?CLOUD_LOCAL:CLOUD_PROD}catch(e){return CLOUD_PROD}})();
+let SES=null;try{if(CLOUD)SES=JSON.parse(localStorage.getItem('gwiezdniaki_sesja'))}catch(e){}
+const nickMail=n=>`${n.toLowerCase()}@gracze.gwiezdniaki.invalid`; // konto bez prawdziwego e-maila
+function setSes(d,nick){SES=d?{at:d.access_token,rt:d.refresh_token,exp:Date.now()+d.expires_in*1000,uid:d.user.id,nick:nick||(SES&&SES.nick)}:null;
+ try{if(SES)localStorage.setItem('gwiezdniaki_sesja',JSON.stringify(SES));else localStorage.removeItem('gwiezdniaki_sesja')}catch(e){}}
+async function api(path,o={}){
+ const h={apikey:CLOUD.key,'Content-Type':'application/json',...(o.headers||{})};if(o.auth!==false&&SES)h.Authorization='Bearer '+SES.at;
+ const r=await fetch(CLOUD.url+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keepalive});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const err=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));err.code=j&&(j.error_code||j.code);err.status=r.status;throw err}
+ return j}
+async function authReq(kind,nick,pass){
+ const d=await api(kind==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:nickMail(nick),password:pass}});
+ if(!d||!d.access_token)throw new Error('Konto wymaga potwierdzenia — poproś rodzica o pomoc.');setSes(d,nick)}
+function authMsg(e){const c=String(e.code||''),m=String(e.message||'');
+ if(e instanceof TypeError)return 'Brak połączenia z bazą. Spróbuj później.';
+ if(c==='user_already_exists'||/already/i.test(m))return 'Ten nick jest już zajęty. Wybierz inny albo się zaloguj.';
+ if(c==='invalid_credentials'||/invalid login/i.test(m))return 'Zły nick albo hasło.';
+ if(c==='weak_password'||/password/i.test(m))return 'Hasło jest za krótkie (co najmniej 6 znaków).';
+ return m}
+async function fresh(){if(!SES)return false;if(SES.exp-Date.now()>60000)return true;   // token ważny — nic nie robimy
+ try{const d=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:SES.rt}});setSes(d);return true}
+ catch(e){if(e.status===400||e.status===401){setSes(null);toast('☁️ Sesja wygasła — zaloguj się ponownie')}return false}}
+let cloudT=null,cloudErr=false;const cloudPend=new Set();
+function cloudState(ok){if(!ok&&!cloudErr)toast('☁️ Brak połączenia — zapis tylko na tym urządzeniu');if(ok&&cloudErr)toast('☁️ Połączono — zapisy znów są w chmurze');cloudErr=!ok}
+function cloudQueue(i){cloudPend.add(i);clearTimeout(cloudT);cloudT=setTimeout(()=>cloudFlush(),2500)}
+async function cloudFlush(keepalive){clearTimeout(cloudT);if(!SES||!cloudPend.size)return true;if(!keepalive&&!(await fresh()))return false;
+ const rows=[...cloudPend].map(i=>{const d=peekSlot(i);return d&&{slot:i+1,imie:String(d.name).slice(0,20),etap:Math.min(100,d.quest|0),dane:d}}).filter(Boolean);cloudPend.clear();
+ if(!rows.length)return true;
+ try{await api('/rest/v1/zapisy',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows,keepalive});cloudState(true);return true}
+ catch(e){rows.forEach(r=>cloudPend.add(r.slot-1));cloudState(false);return false}}
+async function cloudSync(){if(!SES||!(await fresh()))return false;
+ try{const rows=await api('/rest/v1/zapisy?select=slot,dane');const inCloud=new Set();
+  for(const r of rows){const i=r.slot-1;inCloud.add(i);const loc=peekSlot(i),cu=(r.dane&&r.dane.upd)||0,lu=(loc&&loc.upd)||0;
+   if(!loc||cu>lu)localStorage.setItem(slotKey(i),JSON.stringify(r.dane));else if(lu>cu)cloudPend.add(i)}
+  for(let i=0;i<SLOTS;i++)if(!inCloud.has(i)&&peekSlot(i))cloudPend.add(i);
+  await cloudFlush();cloudState(true);return true}
+ catch(e){cloudState(false);return false}}
+async function cloudDelete(i){if(!SES||!(await fresh()))return;cloudPend.delete(i);
+ try{await api(`/rest/v1/zapisy?slot=eq.${i+1}`,{method:'DELETE'})}catch(e){toast('☁️ Nie udało się usunąć zapisu w chmurze')}}
+function askLogin(reg){return new Promise(res=>{const p=document.createElement('div');p.className='panel box namePanel loginPanel';
+ p.innerHTML=`<div>${reg?'✨ Nowe konto gracza':'🔑 Logowanie'}</div><input class="nick" maxlength="20" placeholder="nick (np. jan_2015)" autocomplete="username"><input class="pass" type="password" maxlength="72" placeholder="hasło (min. 6 znaków)" autocomplete="${reg?'new-password':'current-password'}"><div class="small lmsg">${reg?'Nie podawaj prawdziwego nazwiska. Zapisz hasło razem z rodzicem — nie da się go odzyskać e-mailem.':'Wpisz swój nick i hasło.'}</div><div><button class="btn ok">${reg?'Załóż konto':'Zaloguj'}</button> <button class="btn no">Wróć</button></div>`;
+ GAME.appendChild(p);const nk=p.querySelector('.nick'),ps=p.querySelector('.pass'),msg=p.querySelector('.lmsg');setTimeout(()=>nk.focus(),60);
+ const end=v=>{p.remove();pop();res(v)};
+ const done=()=>{const nick=nk.value.trim(),pass=ps.value;
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(nick)){msg.textContent='Nick: 3–20 znaków — litery bez polskich znaków, cyfry albo _.';nk.focus();return}
+  if(pass.length<6){msg.textContent='Hasło musi mieć co najmniej 6 znaków.';ps.focus();return}
+  end({nick:nick.toLowerCase(),pass})};
+ for(const inp of [nk,ps])inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(inp===nk)ps.focus();else done()}if(e.key==='Escape'){e.preventDefault();end(null)}});
+ p.querySelector('.ok').onclick=done;p.querySelector('.no').onclick=()=>end(null);const pop=pushUI(b=>{if(b==='b')end(null)});});}
+async function offerImport(){const dev=[...Array(SLOTS)].map((_,i)=>{try{const d=JSON.parse(localStorage.getItem(devKey(i)));return d&&d.name?{i,d}:null}catch(e){return null}}).filter(Boolean);
+ const free=[...Array(SLOTS).keys()].filter(i=>!peekSlot(i));if(!dev.length||!free.length)return;
+ const a=await ask('Na tym urządzeniu są zapisy gry bez konta. Skopiować któryś na twoje konto?',[...dev.map(x=>`📥 ${x.d.name} — ${stageLabel(x.d.quest)}`),'Nie, dziękuję']);hideDlg();
+ if(a<0||a>=dev.length)return;const src=dev[a].d;src.upd=Date.now();localStorage.setItem(slotKey(free[0]),JSON.stringify(src));cloudPend.add(free[0]);
+ toast((await cloudFlush())?`☁️ Zapis „${src.name}” jest teraz na twoim koncie`:'☁️ Skopiowano — wyślę do chmury, gdy wróci połączenie')}
+async function accountMenu(){
+ if(SES){const a=await ask(`Konto: ${SES.nick} ☁️ Twoje zapisy są też w chmurze.`,['🔄 Synchronizuj teraz','🚪 Wyloguj','↩ Wróć']);hideDlg();
+  if(a===0)toast((await cloudSync())?'☁️ Zapisy zsynchronizowane':'☁️ Brak połączenia z bazą');
+  else if(a===1){await cloudFlush();setSes(null);toast('Wylogowano — widzisz zapisy z tego urządzenia')}return}
+ const a=await ask('Konto gracza: zapisy w chmurze i gra na kilku urządzeniach.',['🔑 Zaloguj się','✨ Załóż konto','↩ Wróć']);hideDlg();if(a!==0&&a!==1)return;
+ while(true){const f=await askLogin(a===1);if(!f)return;
+  try{await authReq(a===1?'signup':'login',f.nick,f.pass);break}catch(e){await say('❌ '+authMsg(e));hideDlg()}}
+ toast(`☁️ Witaj, ${SES.nick}!`);await cloudSync();await offerImport()}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(false),ms))]);
+const SLOTS=3;let SLOT=null;
+const devKey=i=>'gwiezdniaki_slot_'+(i+1);                       // zapisy tego urządzenia (bez konta)
+const slotKey=i=>SES?`gwiezdniaki_${SES.uid}_slot_${i+1}`:devKey(i); // po zalogowaniu: osobne miejsce na zapisy konta
 let S=freshState();
 function freshState(){return{name:'',gender:'boy',party:[],box:[],items:{lantern:0,herb:0,shard:0,goggles:0,rod:0,fish:0,cooked:0},quest:0,rescued:{},revealed:{},defeated:{},tomekMoved:0,seen:{},caught:{},hints:{},open:{},skills:0,warm:0,map:'jungle',pos:{x:19,y:35,dir:'down'},time:0}}
 const state={mode:'title'};let busy=false;let T=0;
 const G=(m,f)=>S.gender==='girl'?f:m;
-function save(){if(SLOT==null||!S.name)return;S.map=CUR;S.pos={x:P.x,y:P.y,dir:P.dir};try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){}}
+function save(){if(SLOT==null||!S.name)return;S.map=CUR;S.pos={x:P.x,y:P.y,dir:P.dir};S.upd=Date.now();try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){}if(SES)cloudQueue(SLOT)}
 function peekSlot(i){try{const d=JSON.parse(localStorage.getItem(slotKey(i)));return d&&d.name?d:null}catch(e){return null}}
 function load(i){const d=peekSlot(i);if(!d)return false;const f=freshState(),fi=f.items;S=Object.assign(f,d);S.items=Object.assign(fi,d.items||{});if(S.quest===9&&S.skills)S.quest=10;SLOT=i;return true}
-(function migrateOldSave(){try{const old=localStorage.getItem('gwiezdniaki_save_v1');if(old&&!localStorage.getItem(slotKey(0))){localStorage.setItem(slotKey(0),old);localStorage.removeItem('gwiezdniaki_save_v1')}}catch(e){}})();
+(function migrateOldSave(){try{const old=localStorage.getItem('gwiezdniaki_save_v1');if(old&&!localStorage.getItem(devKey(0))){localStorage.setItem(devKey(0),old);localStorage.removeItem('gwiezdniaki_save_v1')}}catch(e){}})();
 const stageLabel=q=>q>=25?'Wszystkie etapy ⭐':q>=21?'Etap 5 · Góry':q>=20?'Etap 4 ukończony ⭐':q>=16?'Etap 4 · Bagno':q>=15?'Etap 3 ukończony ⭐':q>=11?'Etap 3 · Łąka':q>=9?'Etap 2 ukończony ⭐':q>=5?'Etap 2 · Pustynia':q>=4?'Etap 1 ukończony ⭐':'Etap 1 · Dżungla';
 const fmtTime=s=>{s=Math.floor(s||0);return Math.floor(s/3600)+' h '+String(Math.floor(s/60)%60).padStart(2,'0')+' min'};
 const rescuedCount=(id=CUR)=>MAPS[id].ents.filter(e=>e.kind==='injured'&&S.rescued[e.id]).length;
@@ -1421,7 +1502,7 @@ function choose(opts,cfg={}){return new Promise(res=>{
  function pick(){if(opts[idx].disabled){sfx('bump');return}sfx('ok');close(idx)}
  const pop=pushUI(b=>{const n=opts.length,old=idx;
   if(b==='up'){if(cols===1)idx=(idx-1+n)%n;else if(idx-cols>=0)idx-=cols}
-  else if(b==='down'){if(cols===1)idx=(idx+1)%n;else if(idx+cols<n)idx+=cols}
+  else if(b==='down'){if(cols===1)idx=(idx+1)%n;else if(idx+cols<n)idx+=cols;else if(Math.floor(idx/cols)<Math.floor((n-1)/cols))idx=n-1}
   else if(b==='left'){if(cols>1&&idx%cols>0)idx--}
   else if(b==='right'){if(cols>1&&idx%cols<cols-1&&idx+1<n)idx++}
   else if(b==='a')return pick();
@@ -1910,7 +1991,7 @@ async function startMenu(){
   else if(i===4){save();await say(`Gra zapisana! (zapis gracza: ${S.name})`);hideDlg()}
   else if(i===5){soundOn=!soundOn}
   else if(i===6)await showPanel(`<h2>🎮 Sterowanie</h2><p>Strzałki / WASD — chodzenie (Shift — bieg)</p><p>Spacja / Enter / E — rozmowa, wybór, dalej</p><p>F — Szukanie rannych Gwiezdniaków</p><p>M / Esc — menu, cofnij</p><p>Myszką też możesz klikać w menu i okna dialogowe.</p>`);
-  else if(i===7){const a=await ask(`Zapisać grę gracza ${S.name} i wrócić do wyboru zapisu?`,['Tak','Nie']);hideDlg();if(a===0){save();lastMenu=0;await fadeOut(350);held=[];return titleScreen()}}}}
+  else if(i===7){const a=await ask(`Zapisać grę gracza ${S.name} i wrócić do wyboru zapisu?`,['Tak','Nie']);hideDlg();if(a===0){save();await cloudFlush();lastMenu=0;await fadeOut(350);held=[];return titleScreen()}}}}
 async function partyScreen(){let start=0;
  while(true){if(!S.party.length){await say('Nie masz jeszcze żadnego Gwiezdniaka.');hideDlg();return}
   const i=await choose(S.party.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2,start});if(i<0)return;start=i;
@@ -2354,13 +2435,16 @@ function loop(now){const dt=Math.min(50,now-last);last=now;T+=dt;
 
 /* ---------- START ---------- */
 async function titleScreen(){
- state.mode='title';SLOT=null;B=null;PARTS=[];$('#title').style.display='flex';$('#titleSub').textContent='Wybierz swój zapis gry';
+ state.mode='title';SLOT=null;B=null;PARTS=[];$('#title').style.display='flex';$('#titleSub').textContent='Wybierz swój zapis gry'+(SES?` · ☁️ ${SES.nick}`:'');
  await fadeIn(300);
+ if(SES)await withTimeout(cloudSync(),5000);
  const cards=[...Array(SLOTS)].map((_,i)=>{const d=peekSlot(i);
   if(!d)return{label:`<div class="slotPlus">＋</div><div class="cn">Zapis ${i+1}</div><div class="cd">Pusty — nowa gra</div>`};
   const ca=Object.keys(d.caught||{}).length;
   return{label:`<img class="pimg" src="${personURL(d.gender==='girl'?'girl':'boy')}"><div class="cn">${d.name}</div><div class="cd">${stageLabel(d.quest)}<br>🐾 ${(d.party||[]).length} w drużynie · ⭐ ${ca}<br>⏱ ${fmtTime(d.time)}</div>`}});
- const i=await choose(cards,{cls:'menuCards menuSlots',cols:3,cancel:false});
+ if(CLOUD)cards.push({label:SES?`👤 Konto: <b>${SES.nick}</b> ☁️ — synchronizuj albo wyloguj`:'👤 Zaloguj się albo załóż konto — zapisy w chmurze ☁️'});
+ const i=await choose(cards,{cls:'menuCards menuSlots'+(CLOUD?' acct':''),cols:3,cancel:false});
+ if(i===SLOTS){await accountMenu();return titleScreen()}
  const d=peekSlot(i);
  if(!d){$('#title').style.display='none';SLOT=i;return newGame()}
  const a=await ask(`Zapis ${i+1}: ${d.name} — ${stageLabel(d.quest)}`,['▶ Graj','🗑 Usuń zapis','↩ Wróć']);hideDlg();
@@ -2369,7 +2453,7 @@ async function titleScreen(){
   if(!walkable(x,y)||entAt(x,y))({x,y,dir}=MD.home);
   placePlayer(x,y,dir||'down');state.mode='world';await fadeIn(400);toast(`Witaj z powrotem, ${S.name}!`);return}
  if(a===1){const b=await ask(`Na pewno usunąć zapis „${d.name}”? Tego nie da się cofnąć!`,['Tak, usuń','Nie'],{start:1});hideDlg();
-  if(b===0){try{localStorage.removeItem(slotKey(i))}catch(e){}toast('Zapis usunięty')}}
+  if(b===0){try{localStorage.removeItem(slotKey(i))}catch(e){}await cloudDelete(i);toast('Zapis usunięty')}}
  return titleScreen()}
 async function newGame(){
  S=freshState();useMap('jungle');syncEnts();
@@ -2385,7 +2469,7 @@ async function newGame(){
  save()}
 for(const k in MAPS)MAPS[k].build(MAPS[k]);
 useMap('jungle');syncEnts();
-addEventListener('beforeunload',()=>{if(state.mode==='world')save()});
+addEventListener('beforeunload',()=>{if(state.mode==='world')save();cloudFlush(true)});
 requestAnimationFrame(loop);
 runScript(titleScreen);
 </script>

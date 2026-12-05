@@ -52,6 +52,37 @@ Bartek próbuje podejrzeć, zmienić i usunąć zapis Ali — i nie może.
 Sprawdziliśmy to też odwrotnie: gdy na chwilę wyłączyliśmy RLS, test od razu
 pokazał ❌ przy prawie wszystkim. Dobry test musi umieć coś złapać!
 
+## Logowanie w grze
+
+Gra łączy się z bazą tylko wtedy, gdy ją o to poprosisz. Na publicznym linku
+(GitHub Pages) na razie nie ma przycisku konta — baza w chmurze jeszcze nie istnieje.
+
+Żeby zagrać z lokalną bazą:
+
+1. `npm run db:start` (Docker Desktop musi być włączony)
+2. `npm run graj` i otwórz w przeglądarce adres, który pokaże:
+   http://127.0.0.1:8080/?baza=lokalna
+   (gra zapamięta wybór bazy; `?baza=wylacz` go wyłącza).
+3. Na ekranie tytułowym pojawi się **👤 Zaloguj się albo załóż konto**.
+
+Jak to działa:
+
+- **Konto = nick + hasło, bez e-maila.** W bazie nick jest zapisany jako
+  `nick@gracze.gwiezdniaki.invalid` (domena `.invalid` z definicji nie istnieje),
+  bo Supabase wymaga adresu w polu e-mail. Dzięki temu nie zbieramy maili dzieci.
+- Po zalogowaniu gra pokazuje **zapisy konta** (osobno od zapisów tego urządzenia).
+  Przy pierwszym logowaniu proponuje skopiowanie zapisu z urządzenia na konto.
+- Każdy zapis gry idzie najpierw do przeglądarki, a po ~2 s do chmury
+  (`POST /rest/v1/zapisy`). Bez internetu gra działa dalej i dośle zapis później.
+- Na innym urządzeniu po zalogowaniu gra pobiera zapisy z chmury.
+  Gdy zapis jest w obu miejscach, **wygrywa nowszy** (pole `upd` w danych gry).
+- Kod tej części: w `index.html` szukaj `KONTO I ZAPIS W CHMURZE`.
+  To zwykłe zapytania `fetch` do API Supabase — bez dodatkowych bibliotek.
+
+Test: `npm run test:cloud` — dwie przeglądarki (dwa „urządzenia”) i jedno konto:
+zakłada konto, zapisuje grę, loguje się na drugim urządzeniu, sprawdza złe hasło
+i to, że nowszy zapis wygrywa.
+
 ## Ćwiczenia
 
 1. Uruchom `npm run test:db`, potem otwórz Studio → `zapisy`. Kto tam jest?
@@ -68,6 +99,6 @@ pokazał ❌ przy prawie wszystkim. Dobry test musi umieć coś złapać!
 2. ✅ GitHub Actions uruchamia bazę w Dockerze i `test:db` przy każdej zmianie —
    gra trafia pod link tylko wtedy, gdy testy gry I bazy są zielone
    (zakładka *Actions* na GitHubie)
-3. Gra dostaje logowanie i zapis w chmurze (lokalnie + chmura, nowszy wygrywa)
+3. ✅ Gra ma logowanie (nick + hasło) i zapis w chmurze (lokalnie + chmura, nowszy wygrywa) — na razie z lokalną bazą
 4. Projekt Supabase w chmurze (region UE) — dopiero gdy wszystko działa lokalnie
 5. Przed kontami kolegów: wiadomość do rodziców i strona prywatności
