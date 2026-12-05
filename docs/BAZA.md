@@ -65,7 +65,9 @@ pokazał ❌ przy prawie wszystkim. Dobry test musi umieć coś złapać!
 ## Co dalej (plan)
 
 1. ✅ Baza lokalnie w Dockerze + tabela zapisów + RLS + test
-2. GitHub Actions uruchamia bazę i `test:db` przy każdej zmianie
+2. ✅ GitHub Actions uruchamia bazę w Dockerze i `test:db` przy każdej zmianie —
+   gra trafia pod link tylko wtedy, gdy testy gry I bazy są zielone
+   (zakładka *Actions* na GitHubie)
 3. Gra dostaje logowanie i zapis w chmurze (lokalnie + chmura, nowszy wygrywa)
 4. Projekt Supabase w chmurze (region UE) — dopiero gdy wszystko działa lokalnie
 5. Przed kontami kolegów: wiadomość do rodziców i strona prywatności
