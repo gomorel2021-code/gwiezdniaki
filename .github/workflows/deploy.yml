@@ -29,9 +29,30 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
+  db:
+    name: Test bazy (Supabase w Dockerze)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Stawia bazę z migracji w Dockerze — tylko usługi potrzebne do testu
+      # (Postgres, logowanie, API), bez panelu Studio i reszty, żeby było szybciej.
+      - name: Uruchom lokalną Supabase
+        run: npm run db:start:ci
+      - name: Test zapisów i zabezpieczeń RLS
+        run: npm run test:db
+      - name: Wyłącz bazę
+        if: always()
+        run: npx supabase stop --no-backup
+
   deploy:
     name: Publikacja na GitHub Pages
-    needs: test
+    # publikujemy tylko wtedy, gdy WSZYSTKIE testy są zielone
+    needs: [test, db]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
