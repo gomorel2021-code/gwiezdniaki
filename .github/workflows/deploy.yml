@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Przygotuj stronę (tylko gra, bez testów)
@@ -66,5 +66,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+      # GitHub czasem „nie widzi” świeżo wysłanej paczki (znany błąd actions/deploy-pages #458),
+      # więc chwilę czekamy, a gdy publikacja i tak się nie uda — próbujemy drugi raz.
+      - name: Chwila na zarejestrowanie paczki
+        run: sleep 15
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Odczekaj przed drugą próbą
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
