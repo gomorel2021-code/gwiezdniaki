@@ -17,3 +17,7 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+## Baza danych
+
+Lokalna baza Supabase w Dockerze, tabela zapisów i zabezpieczenia RLS — zobacz [docs/BAZA.md](docs/BAZA.md).

@@ -1,0 +1,3 @@
+-- Dane startowe dla LOKALNEJ bazy (ładowane po `npx supabase db reset`).
+-- Na razie pusto: konta testowe zakłada test `npm run test:db`.
+-- Tu możesz dopisać własne przykładowe dane do ćwiczeń z SQL.
