@@ -1368,7 +1368,7 @@ const CLOUD_LOCAL={url:'http://127.0.0.1:54321',key:'sb_publishable_ACJWlzQHlZjB
 // Kto widzi przycisk konta:
 //  ?baza=chmura  — testerzy (specjalny link), ?baza=lokalna — baza w Dockerze, ?baza=wylacz — powrót do gry bez konta.
 //  CLOUD_DLA_WSZYSTKICH=true — przycisk konta dla każdego (dopiero po stronie prywatności i zgodach rodziców).
-const CLOUD_DLA_WSZYSTKICH=false;
+const CLOUD_DLA_WSZYSTKICH=true;
 const CLOUD_MODE=(()=>{try{const q=new URLSearchParams(location.search).get('baza');
   if(q==='lokalna'||q==='chmura')localStorage.setItem('gwiezdniaki_baza',q);else if(q==='wylacz')localStorage.removeItem('gwiezdniaki_baza');
   return localStorage.getItem('gwiezdniaki_baza')||(CLOUD_DLA_WSZYSTKICH?'chmura':'')}catch(e){return ''}})();

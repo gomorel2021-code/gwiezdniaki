@@ -20,7 +20,7 @@ Nie zbieramy maila, telefonu, nazwiska ani lokalizacji. Dane są na serwerach w 
 
 Szczegóły: https://gomorel2021-code.github.io/gwiezdniaki/prywatnosc.html
 
-Link do gry dla testerów: https://gomorel2021-code.github.io/gwiezdniaki/?baza=chmura
+Link do gry: https://gomorel2021-code.github.io/gwiezdniaki/
 
 Czy wyraża Pan/Pani zgodę na założenie konta przez {imię dziecka}? Wystarczy odpisać „zgoda”. W razie pytań — chętnie odpowiem.
 

@@ -87,9 +87,9 @@ i to, że nowszy zapis wygrywa.
 
 - Projekt Supabase `gwiezdniaki`, region **eu-west-1 (Irlandia, UE)**, plan Free.
 - Panel: https://supabase.com/dashboard/project/brhqsoownworvlbarrzy
-- Link dla testerów (kolegów): https://gomorel2021-code.github.io/gwiezdniaki/?baza=chmura
-  — zwykły link dalej działa bez konta. Dla wszystkich włączymy konta zmianą
-  `CLOUD_DLA_WSZYSTKICH=true` w `index.html` (dopiero po stronie prywatności i zgodach rodziców).
+- Konta są włączone dla wszystkich na zwykłym linku: https://gomorel2021-code.github.io/gwiezdniaki/
+  (`CLOUD_DLA_WSZYSTKICH=true` w `index.html`). Logowanie jest dobrowolne — bez konta gra zapisuje się
+  tylko w przeglądarce.
 - **Migracje wgrywa CI** (zadanie „Migracje bazy w chmurze”): nowy plik w
   `supabase/migrations` → `git push` → testy → `supabase db push --remote` → publikacja gry.
   Nigdy nie zmieniaj tabel ręcznie w panelu — tylko migracjami!
