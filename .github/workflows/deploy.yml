@@ -52,10 +52,46 @@ jobs:
         if: always()
         run: npx supabase stop --no-backup
 
+  migrate:
+    name: Migracje bazy w chmurze
+    # nowe pliki z supabase/migrations trafiają do bazy w chmurze — tylko gdy testy są zielone
+    needs: [test, db]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      # sekrety ustawia się w repozytorium: Settings → Secrets and variables → Actions
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Czy baza w chmurze jest skonfigurowana?
+        id: cfg
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_DB_PASSWORD" ] && [ -n "$SUPABASE_PROJECT_REF" ]; then
+            echo "ok=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Brak sekretów Supabase — pomijam migracje w chmurze"
+          fi
+      - if: steps.cfg.outputs.ok
+        uses: actions/checkout@v7
+      - if: steps.cfg.outputs.ok
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cfg.outputs.ok
+        run: npm ci
+      - name: Połącz z projektem w chmurze
+        if: steps.cfg.outputs.ok
+        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Wgraj nowe migracje
+        if: steps.cfg.outputs.ok
+        run: npx supabase db push
+
   deploy:
     name: Publikacja na GitHub Pages
-    # publikujemy tylko wtedy, gdy WSZYSTKIE testy są zielone
-    needs: [test, db]
+    # publikujemy tylko wtedy, gdy WSZYSTKIE testy są zielone, a baza w chmurze jest aktualna
+    needs: [test, db, migrate]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:

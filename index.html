@@ -1359,15 +1359,21 @@ const walkable=(x,y)=>{const t=tileAt(x,y);if(PASS.includes(t))return true;const
    Zasada: zapis z nowszym czasem (S.upd) wygrywa.
    Rozmowa z bazą to zwykłe zapytania HTTP (fetch) do API Supabase:
    /auth/v1/... — konta i logowanie, /rest/v1/zapisy — tabela z zapisami. */
-const CLOUD_PROD=null; // po założeniu projektu w chmurze: {url:'https://xxxx.supabase.co',key:'sb_publishable_...'}
+const CLOUD_PROD=null; // projekt w chmurze (UE): {url:'https://xxxx.supabase.co',key:'sb_publishable_...'} — klucz publishable jest publiczny
 const CLOUD_LOCAL={url:'http://127.0.0.1:54321',key:'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH'}; // publiczny klucz LOKALNEJ bazy (taki sam u każdego)
-const CLOUD=(()=>{try{const q=new URLSearchParams(location.search).get('baza');
-  if(q==='lokalna')localStorage.setItem('gwiezdniaki_baza','lokalna');else if(q==='wylacz')localStorage.removeItem('gwiezdniaki_baza');
-  return localStorage.getItem('gwiezdniaki_baza')==='lokalna'?CLOUD_LOCAL:CLOUD_PROD}catch(e){return CLOUD_PROD}})();
-let SES=null;try{if(CLOUD)SES=JSON.parse(localStorage.getItem('gwiezdniaki_sesja'))}catch(e){}
+// Kto widzi przycisk konta:
+//  ?baza=chmura  — testerzy (specjalny link), ?baza=lokalna — baza w Dockerze, ?baza=wylacz — powrót do gry bez konta.
+//  CLOUD_DLA_WSZYSTKICH=true — przycisk konta dla każdego (dopiero po stronie prywatności i zgodach rodziców).
+const CLOUD_DLA_WSZYSTKICH=false;
+const CLOUD_MODE=(()=>{try{const q=new URLSearchParams(location.search).get('baza');
+  if(q==='lokalna'||q==='chmura')localStorage.setItem('gwiezdniaki_baza',q);else if(q==='wylacz')localStorage.removeItem('gwiezdniaki_baza');
+  return localStorage.getItem('gwiezdniaki_baza')||(CLOUD_DLA_WSZYSTKICH?'chmura':'')}catch(e){return ''}})();
+const CLOUD=CLOUD_MODE==='lokalna'?CLOUD_LOCAL:CLOUD_MODE==='chmura'?CLOUD_PROD:null;
+const SES_KEY='gwiezdniaki_sesja_'+CLOUD_MODE;   // osobna sesja dla bazy lokalnej i chmury
+let SES=null;try{if(CLOUD)SES=JSON.parse(localStorage.getItem(SES_KEY))}catch(e){}
 const nickMail=n=>`${n.toLowerCase()}@gracze.gwiezdniaki.invalid`; // konto bez prawdziwego e-maila
 function setSes(d,nick){SES=d?{at:d.access_token,rt:d.refresh_token,exp:Date.now()+d.expires_in*1000,uid:d.user.id,nick:nick||(SES&&SES.nick)}:null;
- try{if(SES)localStorage.setItem('gwiezdniaki_sesja',JSON.stringify(SES));else localStorage.removeItem('gwiezdniaki_sesja')}catch(e){}}
+ try{if(SES)localStorage.setItem(SES_KEY,JSON.stringify(SES));else localStorage.removeItem(SES_KEY)}catch(e){}}
 async function api(path,o={}){
  const h={apikey:CLOUD.key,'Content-Type':'application/json',...(o.headers||{})};if(o.auth!==false&&SES)h.Authorization='Bearer '+SES.at;
  const r=await fetch(CLOUD.url+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,keepalive:!!o.keepalive});
