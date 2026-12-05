@@ -86,7 +86,7 @@ jobs:
         run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
       - name: Wgraj nowe migracje
         if: steps.cfg.outputs.ok
-        run: npx supabase db push
+        run: npx supabase db push --remote
 
   deploy:
     name: Publikacja na GitHub Pages
