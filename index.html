@@ -91,6 +91,10 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 .menuSlots.acct .mi:nth-child(4){grid-column:1/-1;flex-direction:row;gap:.6cqw;padding:.6cqw 1.2cqw;font-size:2.4cqw}
 .loginPanel input{margin:.3cqw 0}
 .loginPanel .lmsg{max-width:90%}
+.loginPanel .zg{font-size:2.2cqw;font-weight:600;display:flex;gap:1cqw;align-items:center;max-width:90%;text-align:left}
+.loginPanel .zg input{width:3cqw;height:3cqw;flex:none}
+.loginPanel a,.privLink{color:#3d5a8a}
+.privLink{position:absolute;left:2%;bottom:2%;font-size:1.8cqw;color:#9fb0d8;pointer-events:auto}
 .slotPlus{font-size:9cqw;line-height:1;color:#9aa6c0}
 .qhead{margin:1.2cqw 0 .3cqw;color:#3d5a8a;font-size:2.9cqw}
 .evoTag{background:#d9c8ff;color:#3a1a7a}
@@ -126,7 +130,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 <div id="wrap">
  <div id="game">
   <canvas id="cv" width="240" height="160"></canvas>
-  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">Dżungla · Pustynia · Łąka · Bagno · Góry</div><div class="ver">v0.4</div></div>
+  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">Dżungla · Pustynia · Łąka · Bagno · Góry</div><div class="ver">v0.5</div><a class="privLink" href="prywatnosc.html" target="_blank" rel="noopener">Prywatność i konta</a></div>
   <div id="hud"><span class="pill" id="hudQuest"></span><span class="pill" id="hudWarm" style="display:none"></span><span class="pill" id="hudSearch">🔍 Szukaj [F]</span><span class="pill" id="hudMenu">☰ Menu [M]</span></div>
   <div id="eBox" class="box bbox"><div class="nameRow"><span id="eName"></span><span id="eLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="eHp"></i></div></div><span id="eEl" class="elTag"></span></div>
   <div id="pBox" class="box bbox"><div class="nameRow"><span id="pName"></span><span id="pLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="pHp"></i></div></div><div class="hpNum" id="pHpN"></div><div class="bar expBar"><i id="pExp"></i></div></div>
@@ -1410,12 +1414,13 @@ async function cloudSync(){if(!SES||!(await fresh()))return false;
 async function cloudDelete(i){if(!SES||!(await fresh()))return;cloudPend.delete(i);
  try{await api(`/rest/v1/zapisy?slot=eq.${i+1}`,{method:'DELETE'})}catch(e){toast('☁️ Nie udało się usunąć zapisu w chmurze')}}
 function askLogin(reg){return new Promise(res=>{const p=document.createElement('div');p.className='panel box namePanel loginPanel';
- p.innerHTML=`<div>${reg?'✨ Nowe konto gracza':'🔑 Logowanie'}</div><input class="nick" maxlength="20" placeholder="nick (np. jan_2015)" autocomplete="username"><input class="pass" type="password" maxlength="72" placeholder="hasło (min. 6 znaków)" autocomplete="${reg?'new-password':'current-password'}"><div class="small lmsg">${reg?'Nie podawaj prawdziwego nazwiska. Zapisz hasło razem z rodzicem — nie da się go odzyskać e-mailem.':'Wpisz swój nick i hasło.'}</div><div><button class="btn ok">${reg?'Załóż konto':'Zaloguj'}</button> <button class="btn no">Wróć</button></div>`;
+ p.innerHTML=`<div>${reg?'✨ Nowe konto gracza':'🔑 Logowanie'}</div><input class="nick" maxlength="20" placeholder="nick (np. jan_2015)" autocomplete="username"><input class="pass" type="password" maxlength="72" placeholder="hasło (min. 6 znaków)" autocomplete="${reg?'new-password':'current-password'}"><div class="small lmsg">${reg?'Nie podawaj prawdziwego nazwiska. Zapisz hasło razem z rodzicem — nie da się go odzyskać e-mailem.':'Wpisz swój nick i hasło.'}</div>${reg?'<label class="zg"><input type="checkbox" class="zgoda"> Mój rodzic wie o tym koncie i się zgadza (<a href="prywatnosc.html" target="_blank" rel="noopener">co zapisujemy?</a>)</label>':''}<div><button class="btn ok">${reg?'Załóż konto':'Zaloguj'}</button> <button class="btn no">Wróć</button></div>`;
  GAME.appendChild(p);const nk=p.querySelector('.nick'),ps=p.querySelector('.pass'),msg=p.querySelector('.lmsg');setTimeout(()=>nk.focus(),60);
  const end=v=>{p.remove();pop();res(v)};
  const done=()=>{const nick=nk.value.trim(),pass=ps.value;
   if(!/^[a-zA-Z0-9_]{3,20}$/.test(nick)){msg.textContent='Nick: 3–20 znaków — litery bez polskich znaków, cyfry albo _.';nk.focus();return}
   if(pass.length<6){msg.textContent='Hasło musi mieć co najmniej 6 znaków.';ps.focus();return}
+  if(reg&&!p.querySelector('.zgoda').checked){msg.textContent='Konto można założyć tylko za zgodą rodzica — zaznacz pole poniżej.';return}
   end({nick:nick.toLowerCase(),pass})};
  for(const inp of [nk,ps])inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(inp===nk)ps.focus();else done()}if(e.key==='Escape'){e.preventDefault();end(null)}});
  p.querySelector('.ok').onclick=done;p.querySelector('.no').onclick=()=>end(null);const pop=pushUI(b=>{if(b==='b')end(null)});});}
@@ -1425,13 +1430,20 @@ async function offerImport(){const dev=[...Array(SLOTS)].map((_,i)=>{try{const d
  if(a<0||a>=dev.length)return;const src=dev[a].d;src.upd=Date.now();localStorage.setItem(slotKey(free[0]),JSON.stringify(src));cloudPend.add(free[0]);
  toast((await cloudFlush())?`☁️ Zapis „${src.name}” jest teraz na twoim koncie`:'☁️ Skopiowano — wyślę do chmury, gdy wróci połączenie')}
 async function accountMenu(){
- if(SES){const a=await ask(`Konto: ${SES.nick} ☁️ Twoje zapisy są też w chmurze.`,['🔄 Synchronizuj teraz','🚪 Wyloguj','↩ Wróć']);hideDlg();
+ if(SES){const a=await ask(`Konto: ${SES.nick} ☁️ Twoje zapisy są też w chmurze.`,['🔄 Synchronizuj teraz','🚪 Wyloguj','🗑 Usuń konto','↩ Wróć']);hideDlg();
   if(a===0)toast((await cloudSync())?'☁️ Zapisy zsynchronizowane':'☁️ Brak połączenia z bazą');
-  else if(a===1){await cloudFlush();setSes(null);toast('Wylogowano — widzisz zapisy z tego urządzenia')}return}
+  else if(a===1){await cloudFlush();setSes(null);toast('Wylogowano — widzisz zapisy z tego urządzenia')}
+  else if(a===2)await deleteAccount();return}
  const a=await ask('Konto gracza: zapisy w chmurze i gra na kilku urządzeniach.',['🔑 Zaloguj się','✨ Załóż konto','↩ Wróć']);hideDlg();if(a!==0&&a!==1)return;
  while(true){const f=await askLogin(a===1);if(!f)return;
   try{await authReq(a===1?'signup':'login',f.nick,f.pass);break}catch(e){await say('❌ '+authMsg(e));hideDlg()}}
  toast(`☁️ Witaj, ${SES.nick}!`);await cloudSync();await offerImport()}
+async function deleteAccount(){
+ const a=await ask(`Usunąć konto „${SES.nick}” i WSZYSTKIE jego zapisy w chmurze i na tym urządzeniu? Tego nie da się cofnąć!`,['Nie','🗑 Tak, usuń na zawsze'],{start:0});hideDlg();if(a!==1)return;
+ if(!(await fresh())){await say('Brak połączenia z bazą — spróbuj później.');hideDlg();return}
+ try{await api('/rest/v1/rpc/usun_moje_konto',{method:'POST',body:{}})}catch(e){await say('❌ Nie udało się usunąć konta: '+authMsg(e));hideDlg();return}
+ const pre=`gwiezdniaki_${SES.uid}_`;try{Object.keys(localStorage).filter(k=>k.startsWith(pre)).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ cloudPend.clear();setSes(null);toast('Konto i jego zapisy zostały usunięte')}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(false),ms))]);
 const SLOTS=3;let SLOT=null;
 const devKey=i=>'gwiezdniaki_slot_'+(i+1);                       // zapisy tego urządzenia (bez konta)

@@ -30,7 +30,13 @@ async function login(page, reg) {
   check(await waitPick(page, reg ? 'Zaloguj się albo załóż' : 'Zaloguj się albo załóż'), 'Ekran tytułowy ma przycisk konta');
   check(await waitPick(page, reg ? 'Załóż konto' : 'Zaloguj się'), reg ? 'Wybór: załóż konto' : 'Wybór: zaloguj się');
   await page.waitForSelector('.loginPanel input.nick');
-  await page.fill('.loginPanel .nick', nick); await page.fill('.loginPanel .pass', pass); await page.click('.loginPanel .ok');
+  await page.fill('.loginPanel .nick', nick); await page.fill('.loginPanel .pass', pass);
+  if (reg) {
+    await page.click('.loginPanel .ok');
+    check(await page.evaluate(() => !SES && /zgodą rodzica/.test(document.querySelector('.loginPanel .lmsg').textContent)), 'Bez zgody rodzica konta nie da się założyć');
+    await page.check('.loginPanel .zgoda');
+  }
+  await page.click('.loginPanel .ok');
 }
 const until = async (page, fn, ms = 10000) => { for (let t = 0; t < ms; t += 200) { if (await page.evaluate(fn)) return true; await page.waitForTimeout(200); } return false; };
 
@@ -69,6 +75,14 @@ try {
   // --- wylogowanie: zapisy konta znikają z ekranu, zapisy urządzenia zostają osobno ---
   await p2.evaluate(() => { setSes(null); });
   check(await p2.evaluate(() => !peekSlot(0)), 'Po wylogowaniu nie widać zapisów konta');
+
+  // --- usunięcie konta z menu konta (urządzenie 1): znika konto, zapisy w chmurze i na urządzeniu ---
+  check(await waitPick(p1, 'synchronizuj albo wyloguj') || await p1.evaluate(() => { runScript(async () => { await accountMenu(); }); return true; }), 'Menu konta');
+  check(await waitPick(p1, 'Usuń konto'), 'Opcja „Usuń konto”');
+  check(await waitPick(p1, 'Tak, usuń na zawsze'), 'Potwierdzenie usunięcia');
+  check(await until(p1, () => !SES && !Object.keys(localStorage).some(k => /_slot_/.test(k) && !/^gwiezdniaki_slot_/.test(k))), 'Konto wylogowane, zapisy konta usunięte z urządzenia');
+  const relog = await p2.evaluate(async n => { try { await authReq('login', n, 'haslo-testowe-123'); return 'zalogowano'; } catch (e) { return authMsg(e); } }, nick);
+  check(/Zły nick albo hasło/.test(relog), 'Na usunięte konto nie da się już zalogować', relog);
 
   check(errors.length === 0, 'Brak błędów JavaScript', errors);
 } catch (e) {

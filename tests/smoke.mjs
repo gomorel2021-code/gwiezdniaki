@@ -14,6 +14,11 @@ const script = html.toString('utf8').match(/<script>([\s\S]*)<\/script>/)[1];
 try { new Function(script); } catch (e) { console.error('❌ Błąd składni JavaScript:', e.message); process.exit(1); }
 console.log('✔ Składnia JavaScript poprawna');
 
+// 1b. Strona prywatności istnieje i nie ma niewypełnionych pól
+const priv = await readFile(path.join(root, 'prywatnosc.html'), 'utf8').catch(() => '');
+if (!priv || priv.includes('{{')) { console.error('❌ prywatnosc.html: brak pliku albo niewypełnione pola {{...}}'); process.exit(1); }
+console.log('✔ Strona prywatności gotowa');
+
 // 2. Mały serwer HTTP (localStorage nie działa na file://)
 const server = createServer((req, res) => {
   if (req.url === '/' || req.url.startsWith('/index.html')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); }

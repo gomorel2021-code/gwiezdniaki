@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gwiezdniaki – prywatność i konta graczy</title>
+<style>
+:root{--ink:#1d1b2e;--muted:#55566a;--bg:#f6f3ea;--card:#fffdf7;--rim:#3d5a8a;--accent:#e8a32a;--ok:#2a8a4a}
+@media (prefers-color-scheme:dark){:root{--ink:#ecebf5;--muted:#b4b6cc;--bg:#12142a;--card:#1c1f3a;--rim:#8fa8e0;--accent:#ffc65a;--ok:#6fd38f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:21px;margin:34px 0 10px;color:var(--rim)}
+.lead{color:var(--muted);margin:0 0 24px}
+.card{background:var(--card);border:2px solid color-mix(in srgb,var(--rim) 35%,transparent);border-radius:14px;padding:18px 20px;margin:16px 0}
+.kids{border-color:var(--accent)}
+.kids h2{margin-top:0;color:inherit}
+ul{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid color-mix(in srgb,var(--muted) 30%,transparent)}
+th{width:34%;font-weight:600}
+.no li::marker{content:"✗  ";color:var(--ok)}
+a{color:var(--rim)}
+.back{display:inline-block;margin-top:28px;padding:10px 18px;border-radius:10px;background:var(--rim);color:#fff;text-decoration:none;font-weight:600}
+.small{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Gwiezdniaki – prywatność i konta graczy</h1>
+<p class="lead">Gwiezdniaki to darmowa gra przygodowa, którą zrobiliśmy w domu (rodzic z synem) dla dzieci i ich kolegów. Nie ma w niej reklam, zakupów ani śledzenia. Poniżej piszemy prosto, jakie dane zapisujemy i dlaczego.</p>
+
+<div class="card kids">
+<h2>🌟 Dla graczy – w skrócie</h2>
+<ul>
+<li>Możesz grać <b>bez konta</b>. Wtedy gra zapisuje się tylko na twoim komputerze lub telefonie.</li>
+<li>Konto jest potrzebne tylko po to, żeby grać na kilku urządzeniach. Zakładasz je <b>tylko za zgodą rodzica</b>.</li>
+<li>Jako nick <b>nie wpisuj imienia i nazwiska</b>. Wymyśl ksywkę, np. „smok_42”.</li>
+<li>Hasła nikt nie zna – nawet my. Zapisz je razem z rodzicem.</li>
+<li>Konto możesz w każdej chwili usunąć: w grze <b>👤 Konto → 🗑 Usuń konto</b>.</li>
+</ul>
+</div>
+
+<h2>Kto odpowiada za dane</h2>
+<p>{{ADMIN}} – prywatnie, niekomercyjnie, jako rodzic jednego z graczy. Kontakt: <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>.</p>
+
+<h2>Gra bez konta</h2>
+<p>Postępy w grze są zapisywane <b>wyłącznie w przeglądarce</b> na danym urządzeniu (tzw. localStorage). Nic nie jest wysyłane do nas. Gra nie używa plików cookie, reklam ani narzędzi analitycznych.</p>
+<p>Strona z grą jest udostępniana przez GitHub Pages (GitHub, Inc.). Jak każdy serwer internetowy, GitHub zapisuje w logach technicznych adres IP osób odwiedzających stronę – zgodnie z <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">polityką prywatności GitHub</a>. My nie mamy dostępu do tych logów.</p>
+
+<h2>Gra z kontem – co zapisujemy</h2>
+<table>
+<tr><th>Nick</th><td>Pseudonim wybrany przez gracza (prosimy, by nie był to prawdziwe imię i nazwisko).</td></tr>
+<tr><th>Hasło</th><td>Przechowywane wyłącznie jako zaszyfrowany skrót (hash). Nikt, także my, nie może go odczytać.</td></tr>
+<tr><th>Zapisy gry</th><td>Imię postaci wpisane w grze, złapane Gwiezdniaki, postępy w zadaniach, przedmioty, czas gry – maks. 3 zapisy na konto.</td></tr>
+<tr><th>Dane konta</th><td>Data założenia konta i ostatniego logowania.</td></tr>
+<tr><th>Logi techniczne</th><td>Adres IP i rodzaj przeglądarki przy logowaniu – w logach dostawcy bazy, przechowywanych krótko (kilka dni), na potrzeby bezpieczeństwa.</td></tr>
+</table>
+
+<h2>Czego NIE zbieramy</h2>
+<ul class="no">
+<li>adresu e-mail, numeru telefonu, prawdziwego nazwiska ani adresu,</li>
+<li>zdjęć, lokalizacji ani kontaktów,</li>
+<li>żadnych danych do reklam lub śledzenia – i niczego nie sprzedajemy ani nie udostępniamy innym.</li>
+</ul>
+
+<h2>Gdzie są dane</h2>
+<p>Konta i zapisy gry przechowuje usługa <b>Supabase</b> (Supabase, Inc.) na serwerach w <b>Irlandii (Unia Europejska)</b>. Supabase przetwarza dane w naszym imieniu, zgodnie ze swoimi warunkami i umową powierzenia przetwarzania danych (DPA).</p>
+
+<h2>Po co i na jakiej podstawie</h2>
+<p>Dane z konta służą wyłącznie do zapisywania postępów w grze i gry na kilku urządzeniach. Podstawą jest <b>zgoda rodzica lub opiekuna</b> (art. 6 ust. 1 lit. a i art. 8 RODO – dzieci poniżej 16 lat mogą mieć konto tylko za zgodą rodzica). Zgodę można w każdej chwili cofnąć – wystarczy usunąć konto.</p>
+
+<h2>Jak długo</h2>
+<p>Do usunięcia konta. Usunięcie konta natychmiast kasuje też wszystkie jego zapisy w chmurze. Konta nieużywane dłużej niż 12 miesięcy możemy usunąć.</p>
+
+<h2>Jak dbamy o bezpieczeństwo</h2>
+<ul>
+<li>połączenie z grą i bazą jest szyfrowane (HTTPS),</li>
+<li>baza pilnuje, że każdy gracz widzi i zmienia <b>tylko swoje</b> zapisy (Row Level Security) – sprawdzają to automatyczne testy przy każdej zmianie gry,</li>
+<li>zbieramy tylko to, co jest niezbędne do zapisu gry.</li>
+</ul>
+
+<h2>Prawa rodzica i gracza</h2>
+<p>Masz prawo do wglądu w dane, ich poprawienia i usunięcia oraz do cofnięcia zgody. Konto usuniesz sam w grze (<b>👤 Konto → 🗑 Usuń konto</b>) albo napisz do nas: <a href="mailto:{{EMAIL}}">{{EMAIL}}</a>. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (<a href="https://uodo.gov.pl" target="_blank" rel="noopener">uodo.gov.pl</a>).</p>
+
+<p class="small">Ostatnia zmiana: 5 grudnia 2026.</p>
+<a class="back" href="./">← Wróć do gry</a>
+</main>
+</body>
+</html>

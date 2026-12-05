@@ -58,4 +58,17 @@ check(!r.error && r.data.etap === 4 && r.data.zmieniono > pierwszyCzas, 'Ala nad
 r = await ala.from('zapisy').select('*');
 check(r.data?.length === 1, 'Ala nadal ma dokładnie 1 zapis', r.data?.length);
 
+// Usuwanie konta: gość nie może, Bartek usuwa tylko SIEBIE, Ala usuwa siebie razem z zapisami
+r = await gosc.rpc('usun_moje_konto');
+check(!!r.error, 'Gość bez konta nie może wywołać usuwania konta', r.error?.message);
+await bartek.from('zapisy').insert({ slot: 1, imie: 'Bartek', dane: {} });
+r = await bartek.rpc('usun_moje_konto');
+check(!r.error, 'Bartek usuwa swoje konto', r.error?.message);
+r = await ala.from('zapisy').select('slot');
+check(r.data?.length === 1, 'Zapis Ali nietknięty po usunięciu konta Bartka', r.data);
+r = await nowy().auth.signInWithPassword({ email: `bartek-${id}@test.local`, password: 'haslo-testowe-123' });
+check(!!r.error, 'Na usunięte konto Bartka nie da się już zalogować', r.error?.message);
+r = await ala.rpc('usun_moje_konto');
+check(!r.error, 'Ala usuwa swoje konto (sprzątanie po teście)', r.error?.message);
+
 process.exit(failed ? 1 : 0);
