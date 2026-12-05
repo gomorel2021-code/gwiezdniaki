@@ -9,7 +9,7 @@ Dzień dobry,
 
 mój syn Jan razem ze mną robi grę przygodową w przeglądarce — „Gwiezdniaki”. To nasz domowy projekt do nauki programowania: bez reklam, zakupów i opłat.
 
-Chcielibyśmy, żeby {imię dziecka} pomógł/pomogła nam ją przetestować. W grę można grać bez konta (wtedy wszystko zostaje tylko na urządzeniu dziecka). Teraz testujemy **konta graczy**, dzięki którym postęp zapisuje się w internecie i można grać np. na telefonie i komputerze.
+Chcielibyśmy, żeby {imię dziecka} pomógł/pomogła nam ją przetestować. Do gry potrzebne jest **konto gracza** — dzięki niemu postęp zapisuje się w internecie i można grać np. na telefonie i komputerze. Konto zakłada się w grze, bez podawania maila.
 
 Co zapisujemy przy koncie:
 - **nick** — ksywka, prosimy, żeby nie było to imię i nazwisko,

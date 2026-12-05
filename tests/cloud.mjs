@@ -26,8 +26,10 @@ async function open() {
 }
 const pick = (page, text) => page.evaluate(t => { const el = [...document.querySelectorAll('.menu .mi')].find(e => e.textContent.includes(t)); if (!el) return false; el.click(); return true; }, text);
 async function waitPick(page, text, ms = 8000) { for (let t = 0; t < ms; t += 150) { if (await pick(page, text)) return true; await page.waitForTimeout(150); } return false; }
+const cardTexts = page => page.evaluate(() => [...document.querySelectorAll('.menuSlots .mi')].map(e => e.textContent));
 async function login(page, reg) {
-  check(await waitPick(page, reg ? 'Zaloguj się albo załóż' : 'Zaloguj się albo załóż'), 'Ekran tytułowy ma przycisk konta');
+  const t = await cardTexts(page);
+  check(!t.some(x => x.includes('Pusty')) && t.some(x => x.includes('Załóż konto')), 'Bez logowania nie widać zapisów — jest tylko logowanie', t);
   check(await waitPick(page, reg ? 'Załóż konto' : 'Zaloguj się'), reg ? 'Wybór: załóż konto' : 'Wybór: zaloguj się');
   await page.waitForSelector('.loginPanel input.nick');
   await page.fill('.loginPanel .nick', nick); await page.fill('.loginPanel .pass', pass);
@@ -57,8 +59,7 @@ try {
   const p2 = await open();
   check(await p2.evaluate(() => !peekSlot(0)), 'Nowe urządzenie: na początku pusto');
   // najpierw złe hasło
-  check(await waitPick(p2, 'Zaloguj się albo załóż'), 'Urządzenie 2: przycisk konta');
-  await waitPick(p2, 'Zaloguj się');
+  check(await waitPick(p2, 'Zaloguj się'), 'Urządzenie 2: ekran logowania');
   await p2.waitForSelector('.loginPanel input.nick');
   await p2.fill('.loginPanel .nick', nick); await p2.fill('.loginPanel .pass', 'zle-haslo'); await p2.click('.loginPanel .ok');
   check(await until(p2, () => /Zły nick albo hasło/.test(document.querySelector('#dlgText').textContent)), 'Złe hasło: komunikat „Zły nick albo hasło”');
@@ -72,15 +73,23 @@ try {
   await p1.evaluate(async () => { SLOT = null; await cloudSync(); });
   check(await p1.evaluate(() => peekSlot(0).items.herb === 7), 'Nowszy zapis z urządzenia 2 wygrywa na urządzeniu 1');
 
+  // --- wygasła sesja: gra prosi o ponowne logowanie, ale zapis zostaje na koncie gracza ---
+  const dead = await p2.evaluate(async () => { const uid = SES.uid; SES.exp = 0; SES.rt = 'zly-token'; const ok = await fresh();
+    return { ok, dead: !!(SES && SES.dead), key: slotKey(0).includes(uid), logged: logged() }; });
+  check(!dead.ok && dead.dead && dead.key && !dead.logged, 'Wygasła sesja: wymaga logowania, zapisy dalej pod kontem gracza', dead);
+
   // --- wylogowanie: zapisy konta znikają z ekranu, zapisy urządzenia zostają osobno ---
   await p2.evaluate(() => { setSes(null); });
   check(await p2.evaluate(() => !peekSlot(0)), 'Po wylogowaniu nie widać zapisów konta');
 
   // --- usunięcie konta z menu konta (urządzenie 1): znika konto, zapisy w chmurze i na urządzeniu ---
-  check(await waitPick(p1, 'synchronizuj albo wyloguj') || await p1.evaluate(() => { runScript(async () => { await accountMenu(); }); return true; }), 'Menu konta');
+  await p1.keyboard.press('m');
+  check(await waitPick(p1, 'Zmień gracza') && await waitPick(p1, 'Tak'), 'W grze: menu → Zmień gracza → ekran tytułowy');
+  check(await waitPick(p1, 'synchronizuj, wyloguj'), 'Menu konta');
   check(await waitPick(p1, 'Usuń konto'), 'Opcja „Usuń konto”');
   check(await waitPick(p1, 'Tak, usuń na zawsze'), 'Potwierdzenie usunięcia');
   check(await until(p1, () => !SES && !Object.keys(localStorage).some(k => /_slot_/.test(k) && !/^gwiezdniaki_slot_/.test(k))), 'Konto wylogowane, zapisy konta usunięte z urządzenia');
+  check(await until(p1, () => { const t = [...document.querySelectorAll('.menuSlots .mi')].map(e => e.textContent); return t.length === 2 && t.some(x => x.includes('Załóż konto')); }), 'Po usunięciu konta gra wraca do ekranu logowania');
   const relog = await p2.evaluate(async n => { try { await authReq('login', n, 'haslo-testowe-123'); return 'zalogowano'; } catch (e) { return authMsg(e); } }, nick);
   check(/Zły nick albo hasło/.test(relog), 'Na usunięte konto nie da się już zalogować', relog);
 

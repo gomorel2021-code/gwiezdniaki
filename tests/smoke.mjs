@@ -21,7 +21,7 @@ console.log('✔ Strona prywatności gotowa');
 
 // 2. Mały serwer HTTP (localStorage nie działa na file://)
 const server = createServer((req, res) => {
-  if (req.url === '/' || req.url.startsWith('/index.html')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); }
+  if (req.url === '/' || req.url.startsWith('/?') || req.url.startsWith('/index.html')) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); }
   else { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -37,9 +37,17 @@ let failed = false;
 const check = (ok, msg, extra) => { console.log(`${ok ? '✔' : '❌'} ${msg}`); if (!ok) { failed = true; if (extra !== undefined) console.log('   ', JSON.stringify(extra)); } };
 
 try {
+  // Zwykły link: konto obowiązkowe — najpierw logowanie, zapisów jeszcze nie widać
   await page.goto(url);
   await page.waitForSelector('.menuSlots', { timeout: 15000 });
-  check(true, 'Ekran tytułowy z wyborem zapisu');
+  const gate = await page.evaluate(() => [...document.querySelectorAll('.menuSlots .mi')].map(e => e.textContent));
+  check(gate.length === 2 && gate.some(t => t.includes('Zaloguj się')) && gate.some(t => t.includes('Załóż konto')) && !gate.some(t => t.includes('Pusty')),
+    'Bez konta: ekran logowania zamiast zapisów', gate);
+
+  // Dalej tryb testowy bez bazy (?baza=wylacz) — sprawdzamy samą grę
+  await page.goto(url + '?baza=wylacz');
+  await page.waitForFunction(() => [...document.querySelectorAll('.menuSlots .mi')].some(e => e.textContent.includes('Pusty')), null, { timeout: 15000 });
+  check(true, 'Tryb testowy: ekran tytułowy z wyborem zapisu');
 
   const r = await page.evaluate(() => {
     const out = { spriteErr: [], missing: [], maps: {}, drawErr: [] };

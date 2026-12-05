@@ -1,7 +1,7 @@
 # Baza danych Gwiezdniaków — przewodnik dla Jana
 
-Gra ma (na razie tylko na Twoim komputerze) prawdziwą bazę danych: **Supabase**,
-czyli PostgreSQL + logowanie graczy + gotowe API. Cała baza działa w **Dockerze**.
+Gra ma prawdziwą bazę danych: **Supabase**, czyli PostgreSQL + logowanie graczy + gotowe API.
+Na Twoim komputerze cała baza działa w **Dockerze**, a gracze korzystają z kopii w chmurze.
 
 ## Co to jest Docker?
 
@@ -54,8 +54,17 @@ pokazał ❌ przy prawie wszystkim. Dobry test musi umieć coś złapać!
 
 ## Logowanie w grze
 
-Gra łączy się z bazą tylko wtedy, gdy ją o to poprosisz. Na publicznym linku
-(GitHub Pages) na razie nie ma przycisku konta — baza w chmurze jeszcze nie istnieje.
+**Konto jest obowiązkowe.** Bez zalogowania ekran tytułowy pokazuje tylko
+„🔑 Zaloguj się” i „✨ Załóż konto” — zapisów nie widać (funkcja `loginGate` w `index.html`).
+
+Wybór bazy przez adres:
+
+| adres | baza |
+|---|---|
+| zwykły link | chmura (domyślnie) |
+| `?baza=lokalna` | baza w Dockerze (gra to zapamięta) |
+| `?baza=chmura` | powrót do chmury |
+| `?baza=wylacz` | tryb testowy bez bazy i bez konta — tylko dla testów i programistów |
 
 Żeby zagrać z lokalną bazą:
 
@@ -70,8 +79,10 @@ Jak to działa:
 - **Konto = nick + hasło, bez e-maila.** W bazie nick jest zapisany jako
   `nick@gracze.gwiezdniaki.invalid` (domena `.invalid` z definicji nie istnieje),
   bo Supabase wymaga adresu w polu e-mail. Dzięki temu nie zbieramy maili dzieci.
-- Po zalogowaniu gra pokazuje **zapisy konta** (osobno od zapisów tego urządzenia).
-  Przy pierwszym logowaniu proponuje skopiowanie zapisu z urządzenia na konto.
+- Po zalogowaniu gra pokazuje **zapisy konta**. Jeśli na urządzeniu są stare zapisy
+  z czasów gry bez konta, gra proponuje skopiowanie ich na konto.
+- Gdy sesja wygaśnie, gra prosi o ponowne logowanie, ale zapisy zostają w miejscu
+  tego gracza (`SES.dead`) — nie mieszają się z innymi.
 - Każdy zapis gry idzie najpierw do przeglądarki, a po ~2 s do chmury
   (`POST /rest/v1/zapisy`). Bez internetu gra działa dalej i dośle zapis później.
 - Na innym urządzeniu po zalogowaniu gra pobiera zapisy z chmury.
@@ -80,16 +91,15 @@ Jak to działa:
   To zwykłe zapytania `fetch` do API Supabase — bez dodatkowych bibliotek.
 
 Test: `npm run test:cloud` — dwie przeglądarki (dwa „urządzenia”) i jedno konto:
-zakłada konto, zapisuje grę, loguje się na drugim urządzeniu, sprawdza złe hasło
-i to, że nowszy zapis wygrywa.
+sprawdza, że bez logowania nie widać zapisów, zakłada konto, zapisuje grę, loguje się
+na drugim urządzeniu, sprawdza złe hasło, wygasłą sesję i to, że nowszy zapis wygrywa.
 
 ## Baza w chmurze
 
 - Projekt Supabase `gwiezdniaki`, region **eu-west-1 (Irlandia, UE)**, plan Free.
 - Panel: https://supabase.com/dashboard/project/brhqsoownworvlbarrzy
-- Konta są włączone dla wszystkich na zwykłym linku: https://gomorel2021-code.github.io/gwiezdniaki/
-  (`CLOUD_DLA_WSZYSTKICH=true` w `index.html`). Logowanie jest dobrowolne — bez konta gra zapisuje się
-  tylko w przeglądarce.
+- Gra jest pod jednym linkiem: https://gomorel2021-code.github.io/gwiezdniaki/ — i do gry trzeba
+  się zalogować (konto obowiązkowe od v0.6).
 - **Migracje wgrywa CI** (zadanie „Migracje bazy w chmurze”): nowy plik w
   `supabase/migrations` → `git push` → testy → `supabase db push --remote` → publikacja gry.
   Nigdy nie zmieniaj tabel ręcznie w panelu — tylko migracjami!
@@ -117,5 +127,7 @@ i to, że nowszy zapis wygrywa.
    gra trafia pod link tylko wtedy, gdy testy gry I bazy są zielone
    (zakładka *Actions* na GitHubie)
 3. ✅ Gra ma logowanie (nick + hasło) i zapis w chmurze (lokalnie + chmura, nowszy wygrywa) — na razie z lokalną bazą
-4. ✅ Projekt Supabase w chmurze (Irlandia, UE), migracje wgrywane przez CI, link dla testerów `?baza=chmura`
-5. Przed kontami kolegów: wiadomość do rodziców i strona prywatności
+4. ✅ Projekt Supabase w chmurze (Irlandia, UE), migracje wgrywane przez CI
+5. ✅ Strona prywatności, zgoda rodzica przy zakładaniu konta, usuwanie konta w grze
+6. ✅ Jeden link, konto obowiązkowe
+7. Dalej: test z kolegami, potem ranking i wymiany (sprawdzane przez serwer)
