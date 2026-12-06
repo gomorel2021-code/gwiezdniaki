@@ -66,13 +66,17 @@ try {
     for (const id in WATER) for (const row of WATER[id]) if (!SPECIES[row[0]]) out.missing.push(`WATER ${id}: ${row[0]}`);
     for (const k in BOSS) if (!SPECIES[k]) out.missing.push(`BOSS ${k}`);
     // każda postać / ranny / boss jest osiągalny, gdy wszystkie przeszkody są pokonane
-    const gates = '~wGIg^zJZ';
+    const gates = '~wGIg^zJZłoź';
     for (const id of OUT_MAPS) {
       const md = MAPS[id], seen = new Set([md.start.join(',')]), q = [md.start];
       const ok = t => PASS.includes(t) || gates.includes(t);
       while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = x+dx, ny = y+dy, k = nx+','+ny; if (nx<0||ny<0||nx>=md.W||ny>=md.H||seen.has(k)||!ok(md.map[ny][nx])) continue; seen.add(k); q.push([nx,ny]); } }
       out.maps[id] = md.ents.filter(e => ![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => seen.has((e.x+dx)+','+(e.y+dy)))).map(e => e.id);
     }
+    // każda linia Gwiezdniaków ma trzy formy, każda postać ma wygląd, nauczyciele uczą istniejących ataków
+    out.no3 = DEX_BASE.filter(k => { let n = 0, x = k; while (x) { n++; x = SPECIES[x].evo && SPECIES[x].evo.to; } return n < 3; });
+    for (const id in MAPS) for (const e of MAPS[id].ents) if (e.kind === 'npc' && !LOOKS[e.look]) out.missing.push(`wygląd ${e.look}`);
+    for (const l of Object.values(TUTOR)) for (const m of l) if (!MOVES[m]) out.missing.push(`TUTOR ${m}`);
     // każda mapa i każde tło walki da się narysować
     const prev = CUR;
     for (const id in MAPS) { try { useMap(id); placePlayer(MD.home.x, MD.home.y, MD.home.dir); drawWorld(); } catch (e) { out.drawErr.push(id + ': ' + e.message); } }
@@ -83,6 +87,7 @@ try {
   check(r.missing.length === 0, 'Spójność danych (ataki, żywioły, ewolucje, tabele spotkań)', r.missing);
   for (const [id, bad] of Object.entries(r.maps)) check(bad.length === 0, `Mapa ${id}: wszystko osiągalne`, bad);
   check(r.drawErr.length === 0, 'Rysowanie wszystkich map', r.drawErr);
+  check(r.no3.length === 0, 'Każdy Gwiezdniak ma trzecią formę', r.no3);
 
   // 3. Krótka rozgrywka: nowa gra w slocie 1 → wybór postaci → imię → świat
   await page.evaluate(() => { document.querySelector('.menuSlots .mi').click(); });
@@ -95,6 +100,16 @@ try {
   const st = await page.evaluate(() => ({ mode: state.mode, name: S.name, saved: !!localStorage.getItem('gwiezdniaki_slot_1') }));
   check(st.mode === 'world' && st.name === 'Test', 'Nowa gra startuje w dżungli', st);
   check(st.saved, 'Gra zapisuje się w przeglądarce', st);
+
+  // 4. Nowe zasady: poziom trenera, startery w dziczy, siła bossów, alchemia
+  const lg = await page.evaluate(() => { const o = {}; o.pm1 = partyMax(); const xp = S.tr.xp; S.tr.xp = trNeed(10); o.pm10 = partyMax(); S.tr.xp = xp;
+    const st0 = S.starter, y0 = P.y; S.starter = 'pnaczek'; P.y = 30; o.s = wildTable().map(r => r[0]); P.y = 5; o.n = wildTable().map(r => r[0]); S.starter = st0; P.y = y0;
+    const b = makeMon('zmrocznik', 10, { boss: true }), j = makeMon('zmrocznik', 10, { pure: true }); o.boss = [maxHp(b), stat(b, 'atk'), maxHp(j), stat(j, 'atk')];
+    const jr = S.items.jr; S.items.jr = 3; o.can = canCraft(RECIPES[0]); S.items.jr = jr; return o; });
+  check(lg.pm1 === 3 && lg.pm10 === 5, 'Poziom trenera: 3 miejsca w drużynie na start, 5 na poziomie 10', lg);
+  check(lg.s.includes('kropelek') && !lg.s.includes('iskrzyk') && !lg.s.includes('pnaczek') && lg.n.includes('iskrzyk'), 'Startery: Kropelek w trawie przy Stacji, Iskrzyk za rzeką', lg);
+  check(lg.boss[0] === lg.boss[2] && lg.boss[1] === lg.boss[3], 'Boss po dołączeniu jest tak samo silny jak w walce', lg.boss);
+  check(lg.can, 'Alchemia: 3 Malinki wystarczą na Miksturę leczniczą', lg);
 
   check(errors.length === 0, 'Brak błędów w konsoli', errors);
 } catch (e) {

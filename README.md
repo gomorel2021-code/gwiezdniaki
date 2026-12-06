@@ -4,6 +4,15 @@ Przygodowa gra w przeglądarce: ratujesz, uspokajasz i łapiesz Gwiezdniaki — 
 
 **Zagraj:** https://gomorel2021-code.github.io/gwiezdniaki/
 
+## Co jest w grze (v0.7)
+
+- 9 krain: Dżungla, Pustynia, Łąka, Bagno, Góry, Wulkan Żaru, Kryształowe Jaskinie, Wyspy Burz i Gwiezdne Ruiny (finał).
+- 171 Gwiezdniaków w 57 liniach — każda ma trzy formy ewolucji.
+- Poziom trenera (do 20): więcej miejsc w drużynie (3 → 6) i bonus do doświadczenia.
+- Alchemia: jagody z krzaków → mikstury, toniki i eliksiry.
+- Pomocnicy w każdej krainie: prezenty i nauka nowych ataków.
+- Moce w terenie: ogień, woda (pływanie, studzenie lawy), natura, ziemia (kruszenie głazów), wiatr (mosty z obłoków).
+
 ## Jak to działa
 
 - Cała gra to jeden plik: `index.html`.

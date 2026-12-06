@@ -131,7 +131,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 <div id="wrap">
  <div id="game">
   <canvas id="cv" width="240" height="160"></canvas>
-  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">Dżungla · Pustynia · Łąka · Bagno · Góry</div><div class="ver">v0.6</div><a class="privLink" href="prywatnosc.html" target="_blank" rel="noopener">Prywatność i konta</a></div>
+  <div id="title"><div class="logo">GWIEZDNIAKI</div><div class="sub" id="titleSub">9 krain · 171 Gwiezdniaków</div><div class="ver">v0.7</div><a class="privLink" href="prywatnosc.html" target="_blank" rel="noopener">Prywatność i konta</a></div>
   <div id="hud"><span class="pill" id="hudQuest"></span><span class="pill" id="hudWarm" style="display:none"></span><span class="pill" id="hudSearch">🔍 Szukaj [F]</span><span class="pill" id="hudMenu">☰ Menu [M]</span></div>
   <div id="eBox" class="box bbox"><div class="nameRow"><span id="eName"></span><span id="eLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="eHp"></i></div></div><span id="eEl" class="elTag"></span></div>
   <div id="pBox" class="box bbox"><div class="nameRow"><span id="pName"></span><span id="pLv" class="lv"></span></div><div class="hpRow"><span class="hpLbl">PZ</span><div class="bar"><i id="pHp"></i></div></div><div class="hpNum" id="pHpN"></div><div class="bar expBar"><i id="pExp"></i></div></div>
@@ -246,6 +246,35 @@ const MOVES={
  sniezka:{n:'Śnieżka',el:'woda',p:50,acc:100,pp:20,fx:{who:'foe',st:'spd',d:-1,ch:30}},
  zamiec:{n:'Zamieć',el:'wiatr',p:75,acc:90,pp:10},
  szczypce:{n:'Szczypce',el:'woda',p:55,acc:95,pp:20,crit:1},
+ // ataki od nauczycieli (NPC) i trzecich form
+ ognisty_pazur:{n:'Ognisty Pazur',el:'ogien',p:65,acc:100,pp:15,crit:1},
+ meteor_ognia:{n:'Ognisty Meteor',el:'ogien',p:100,acc:85,pp:5},
+ wodny_bicz:{n:'Wodny Bicz',el:'woda',p:65,acc:100,pp:15},
+ tsunami:{n:'Tsunami',el:'woda',p:100,acc:85,pp:5},
+ nasiona:{n:'Pękające Nasiona',el:'natura',p:65,acc:100,pp:15,fx:{who:'foe',st:'spd',d:-1,ch:30}},
+ gniew_lasu:{n:'Gniew Puszczy',el:'natura',p:100,acc:85,pp:5},
+ iskrzacy_pazur:{n:'Iskrzący Pazur',el:'blyskawica',p:65,acc:100,pp:15,crit:1},
+ wyladowanie:{n:'Wielkie Wyładowanie',el:'blyskawica',p:100,acc:85,pp:5},
+ glazowy_grad:{n:'Głazowy Grad',el:'ziemia',p:65,acc:95,pp:15},
+ wstrzas_ziemi:{n:'Wstrząs Ziemi',el:'ziemia',p:100,acc:85,pp:5},
+ ostre_skrzydlo:{n:'Ostre Skrzydło',el:'wiatr',p:65,acc:100,pp:15,crit:1},
+ cyklon:{n:'Cyklon',el:'wiatr',p:100,acc:85,pp:5},
+ swietlisty_cios:{n:'Świetlisty Cios',el:'swiatlo',p:65,acc:100,pp:15},
+ gwiezdny_deszcz:{n:'Gwiezdny Deszcz',el:'swiatlo',p:100,acc:85,pp:5},
+ cienisty_skok:{n:'Cienisty Skok',el:'cien',p:65,acc:100,pp:15,crit:1},
+ zacmienie:{n:'Zaćmienie',el:'cien',p:100,acc:85,pp:5},
+ przenikniecie:{n:'Przenikanie',el:'duch',p:65,acc:100,pp:15,fx:{who:'foe',st:'def',d:-1,ch:30}},
+ zjawa:{n:'Wielka Zjawa',el:'duch',p:100,acc:85,pp:5},
+ sen_mocy:{n:'Głęboki Sen',el:'psychika',p:0,pp:8,heal:.5},
+ telekineza:{n:'Telekineza',el:'psychika',p:100,acc:85,pp:5},
+ szybki_atak:{n:'Szybki Atak',el:'zwykly',p:50,acc:100,pp:30},
+ mega_cios:{n:'Mega Cios',el:'zwykly',p:100,acc:85,pp:5},
+ krysztalowy_blask:{n:'Kryształowy Blask',el:'swiatlo',p:60,acc:95,pp:15,fx:{who:'foe',st:'atk',d:-1,ch:20}},
+ echo:{n:'Echo Jaskini',el:'duch',p:55,acc:100,pp:20,fx:{who:'foe',st:'spd',d:-1,ch:20}},
+ lawa:{n:'Rzeka Lawy',el:'ogien',p:75,acc:90,pp:10},
+ grzmot:{n:'Grzmot Burzy',el:'blyskawica',p:75,acc:90,pp:10},
+ obloki:{n:'Miękkie Obłoki',el:'wiatr',p:0,pp:15,fx:{who:'self',st:'def',d:1}},
+ kometa:{n:'Uderzenie Komety',el:'psychika',p:75,acc:90,pp:10},
 };
 function moveDesc(v){
  if(v.p>0) return `Moc ${v.p} · Celność ${v.acc||100}%`+(v.fx?` · ${v.fx.ch||100}% szans: ${STN[v.fx.st]} ${v.fx.d>0?'▲':'▼'}`:'')+(v.crit?' · częste krytyki':'');
@@ -267,6 +296,7 @@ function leafP(x1,y1,x2,y2,wd){return c=>{const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-
 function starP(cx,cy,R,r,n=5,rot=-Math.PI/2){return c=>{for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,rr=i%2?r:R,x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}}
 function boltP(cx,cy,s){return c=>{c.moveTo(cx+1*s,cy-4*s);c.lineTo(cx-2*s,cy+.5*s);c.lineTo(cx,cy+.5*s);c.lineTo(cx-1*s,cy+4*s);c.lineTo(cx+2*s,cy-.8*s);c.lineTo(cx,cy-.8*s);c.closePath()}}
 function fE(c,x,y,rx,ry,col,rot=0){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,TAU);c.fill()}
+function r0(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function fP(c,fn,col){c.fillStyle=col;c.beginPath();fn(c);c.fill()}
 function sL(c,pts,col,w){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke()}
 function eye(c,x,y,r,o={}){fE(c,x,y,r*.85,r,'#fff');c.strokeStyle='#1d1b2e';c.lineWidth=1.4;c.beginPath();c.ellipse(x,y,r*.85,r,0,0,TAU);c.stroke();const lx=o.lx==null?-.6:o.lx;fE(c,x+lx,y+.5,r*.52,r*.68,o.col||'#1d1b2e');fE(c,x+lx-r*.22,y-r*.25,r*.24,r*.24,'#fff')}
@@ -949,6 +979,285 @@ const SPECIES={
    if(!pure){bossGem(c,17,18);fE(c,12,24,3,2.1,'#ff3a5a');fE(c,21,24,3,2.1,'#ff3a5a');fE(c,12,24,.9,1.9,'#1d1b2e');fE(c,21,24,.9,1.9,'#1d1b2e');brow(c,8.5,20,14,22);brow(c,24.5,20,19,22)}
    else{fP(c,starP(17,18,4,1.8,6),'#ffffff');eye(c,12,24,2.6,{col:'#2a6ad0'});eye(c,21,24,2.6,{col:'#2a6ad0'});smile(c,10,31,2)}
    for(const [x,y] of [[4,8],[30,6],[6,52]])fP(c,starP(x,y,2.6,1,6,0),'#e6f8ff');}},
+ /* ===== WULKAN ŻARU ===== */
+ tuptus:{n:'Tuptuś',el:'zwykly',base:{hp:66,atk:68,def:58,spd:56,sen:52},cat:.5,xp:80,
+  desc:'Prosiaczek z popiołu. Ryje w ciepłej ziemi i kicha iskrami.',
+  learn:[[1,'szturch'],[1,'warkniecie'],[1,'kopniak'],[30,'szybki_atak'],[34,'taran']],
+  draw(c){const s=sketch(),dk='#7a4a3a';
+   s.poly([[26,34],[30,27],[34,32],[38,26],[42,32],[46,28],[49,37]],dk);
+   s.ell(26,56,4.5,4,'#b8785a');s.ell(45,56,4.5,4,'#b8785a');
+   s.ell(37,45,17,12,'#d89a7a');
+   s.poly([[13,29],[11,18],[21,26]],'#d89a7a');s.poly([[22,26],[28,17],[29,30]],'#d89a7a');
+   s.ell(20,37,11,10,'#e2a888');
+   s.ell(10,41,5.5,4.5,'#f4bca2');
+   s.render(c);
+   fP(c,k=>{k.moveTo(14.5,26);k.lineTo(13,20.5);k.lineTo(18.5,25)},'#ff9aa8');
+   fE(c,8.6,41,1,1.4,'#8a3a2a');fE(c,11.6,41,1,1.4,'#8a3a2a');
+   fP(c,k=>{k.moveTo(12,44.5);k.lineTo(13,49);k.lineTo(15,44.5)},'#fffaf0');
+   eye(c,19,34,3.2);fE(c,23.5,41,2.2,1.3,BLUSH);
+   fE(c,38,49,9,5,'#f0c0a8');
+   c.strokeStyle=dk;c.lineWidth=1.6;c.beginPath();c.arc(55,40,3,Math.PI*.9,Math.PI*2.4);c.stroke();
+   for(const [x,y] of [[5,30],[3,36]])fP(c,starP(x,y,2,.8,4,0),'#ffb04a');}},
+ piorunek:{n:'Piorunek',el:'blyskawica',base:{hp:54,atk:66,def:50,spd:84,sen:62},cat:.45,xp:80,
+  desc:'Ptaszek, który łapie pioruny nad wulkanem. Jego czubek trzeszczy jak radio.',
+  learn:[[1,'wstrzas'],[1,'podmuch'],[1,'kulisty'],[32,'iskrzacy_pazur'],[36,'burza']],
+  draw(c){const s=sketch();
+   s.poly([[42,44],[60,36],[55,44],[61,51],[44,50]],'#e0a020');
+   s.poly([[24,24],[25,10],[29,18],[33,7],[35,20],[30,26]],'#ffe24a');
+   s.path(leafP(30,40,54,28,6.5),'#f0c030');
+   s.ell(33,43,14,12,'#ffd84a');
+   s.ell(23,31,10,9,'#ffd84a');
+   s.poly([[14,30],[5,33],[14,36]],'#ff9a2a');
+   s.ell(29,56,3.2,2,'#ff9a2a');s.ell(38,56,3.2,2,'#ff9a2a');
+   s.render(c);
+   fE(c,34,47,8,5.5,'#fff3b0');
+   fP(c,boltP(43,37,1.5),'#fff6a0');
+   eye(c,20,29,3.2);fE(c,24.5,35,2.1,1.2,BLUSH);
+   fP(c,boltP(8,14,1.3),'#ffe24a');fP(c,boltP(52,12,1.1),'#ffe24a');}},
+ lawogrzbiet:{n:'Lawogrzbiet',el:'ziemia',base:{hp:104,atk:88,def:98,spd:44,sen:70},cat:0,xp:150,
+  desc:'Prastary żółw z wulkanem na grzbiecie. Mroczny kryształ rozpalił jego lawę do czerwoności.',
+  learn:[[1,'kamien'],[1,'skorupa'],[1,'magma'],[1,'trzesienie'],[35,'lawa']],
+  draw(c,o={}){const pure=o.pure,skin=pure?'#8ab86a':'#7a8a4a',shell=pure?'#7a5a44':'#5a3a2e',lava=pure?'#5ad8c8':'#ff6a1f';
+   const s=sketch();
+   s.ell(18,54,6,5,skin);s.ell(47,54,6,5,skin);s.ell(32,57,5,3.5,skin);
+   s.ell(15,42,6,5,skin);
+   s.ell(9,40,8.5,7,skin);
+   s.path(k=>{k.moveTo(14,50);k.quadraticCurveTo(15,24,34,21);k.quadraticCurveTo(55,23,57,50);k.closePath()},shell);
+   s.poly([[25,25],[30,9],[39,9],[44,25]],pure?'#8a7a6a':'#4a3a36');
+   s.render(c);
+   fE(c,34.5,9.5,4.5,1.7,lava);
+   sL(c,[[30,12],[28,22],[24,30]],lava,1.6);sL(c,[[39,12],[42,22],[48,32]],lava,1.6);sL(c,[[34,24],[35,36]],lava,1.4);sL(c,[[22,38],[30,42]],lava,1.2);sL(c,[[44,40],[52,44]],lava,1.2);
+   fE(c,36,50,21,2.6,pure?'#a88a6a':'#8a6a4a');
+   for(let i=0;i<4;i++)fE(c,31+Math.sin(i*1.7)*3,3-i*1.2,2.2-i*.3,1.6-i*.2,pure?'rgba(220,255,250,.7)':'rgba(120,110,110,.7)');
+   if(!pure){bossGem(c,9,33);fE(c,5.5,40,2.4,1.7,'#ff3a5a');fE(c,5.5,40,.7,1.5,'#1d1b2e');brow(c,2.5,36,8,37.5)}
+   else{fP(c,starP(9,33,3.6,1.6,5),'#fff3a8');eye(c,5.5,39.5,2.4,{col:'#2a6a3a'});smile(c,4,44,1.6)}}},
+
+ /* ===== KRYSZTAŁOWE JASKINIE ===== */
+ krysztalek:{n:'Kryształek',el:'swiatlo',base:{hp:60,atk:58,def:70,spd:56,sen:84},cat:.4,xp:84,
+  desc:'Jeżyk z kryształowymi kolcami. W ciemnej jaskini świeci jak lampka nocna.',
+  learn:[[1,'blysk'],[1,'skorupa'],[1,'promien'],[34,'krysztalowy_blask'],[38,'ukojenie']],
+  draw(c){const gr=c.createRadialGradient(32,36,4,32,36,30);gr.addColorStop(0,'rgba(160,230,255,.45)');gr.addColorStop(1,'rgba(160,230,255,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);
+   const s=sketch();
+   for(const a of [-2.6,-2.1,-1.57,-1.05,-.55]){const bx=32+Math.cos(a)*11,by=40+Math.sin(a)*10,tx=32+Math.cos(a)*26,ty=40+Math.sin(a)*25,px=-Math.sin(a)*4.2,py=Math.cos(a)*4.2;s.poly([[bx-px,by-py],[tx,ty],[bx+px,by+py]],'#a8e4ff')}
+   s.ell(24,55,4.5,3,'#d8c8f0');s.ell(40,55,4.5,3,'#d8c8f0');
+   s.ell(32,43,16,13,'#f2e8ff');
+   s.render(c,'#3a3a6a');
+   for(const a of [-2.6,-2.1,-1.57,-1.05,-.55]){const tx=32+Math.cos(a)*22,ty=40+Math.sin(a)*21;sL(c,[[32+Math.cos(a)*13,40+Math.sin(a)*12],[tx,ty]],'#ffffff',1.2)}
+   fE(c,32,48,9,6,'#fffaff');
+   eye(c,26,41,3.2,{col:'#2a4a8a'});eye(c,38,41,3.2,{col:'#2a4a8a'});fE(c,32,45.5,1.6,1.1,'#7a6aaa');smile(c,32,46,2.4);
+   fE(c,21,46,2.2,1.3,BLUSH);fE(c,43,46,2.2,1.3,BLUSH);}},
+ nietoperek:{n:'Nietoperek',el:'cien',base:{hp:56,atk:70,def:52,spd:82,sen:72},cat:.45,xp:84,
+  desc:'Śpi do góry nogami pod sufitem jaskini. Słyszy, jak rosną kryształy.',
+  learn:[[1,'pazur'],[1,'podmuch'],[1,'mrok'],[34,'cienisty_skok'],[38,'tnacy']],
+  draw(c){const s=sketch(),w='#4e3270',b='#6a4a8a';
+   s.path(k=>{k.moveTo(24,32);k.lineTo(3,20);k.lineTo(7,31);k.lineTo(1,36);k.lineTo(9,40);k.lineTo(5,47);k.lineTo(24,44);k.closePath()},w);
+   s.path(k=>{k.moveTo(40,32);k.lineTo(61,20);k.lineTo(57,31);k.lineTo(63,36);k.lineTo(55,40);k.lineTo(59,47);k.lineTo(40,44);k.closePath()},w);
+   s.poly([[24,27],[19,9],[30,22]],b);s.poly([[40,27],[45,9],[34,22]],b);
+   s.ell(27,52,3,3,b);s.ell(37,52,3,3,b);
+   s.ell(32,38,12.5,13,b);
+   s.render(c);
+   fP(c,k=>{k.moveTo(23,24);k.lineTo(20.5,13);k.lineTo(27,21)},'#ff9ac8');fP(c,k=>{k.moveTo(41,24);k.lineTo(43.5,13);k.lineTo(37,21)},'#ff9ac8');
+   fE(c,32,43,7,6.5,'#8a6aaa');
+   eye(c,27,35,3.3,{col:'#3a1a5a'});eye(c,37,35,3.3,{col:'#3a1a5a'});smile(c,32,40,2.6);
+   fP(c,k=>{k.moveTo(29.5,41.5);k.lineTo(31,41.5);k.lineTo(30.2,44)},'#fff');fP(c,k=>{k.moveTo(33,41.5);k.lineTo(34.5,41.5);k.lineTo(33.8,44)},'#fff');
+   fE(c,23,40,2,1.2,BLUSH);fE(c,41,40,2,1.2,BLUSH);
+   sL(c,[[24,34],[7,31]],'#3a2258',1);sL(c,[[40,34],[57,31]],'#3a2258',1);}},
+ echownik:{n:'Echownik',el:'duch',base:{hp:58,atk:66,def:54,spd:74,sen:84},cat:.4,xp:84,
+  desc:'Duszek jaskiniowego echa. Powtarza ostatnie słowo, które usłyszy... słyszy... szy...',
+  learn:[[1,'dotyk'],[1,'lament'],[1,'widmo'],[34,'echo'],[38,'przenikniecie']],
+  draw(c){c.strokeStyle='rgba(190,180,255,.75)';c.lineWidth=1.6;for(const r of [5,9,13]){c.beginPath();c.arc(14,38,r,Math.PI*.7,Math.PI*1.3);c.stroke()}
+   const s=sketch();
+   s.path(k=>{k.moveTo(18,52);k.bezierCurveTo(13,14,53,14,48,52);k.quadraticCurveTo(44,57,40,52);k.quadraticCurveTo(36,57,32,52);k.quadraticCurveTo(28,57,24,52);k.quadraticCurveTo(21,57,18,52);k.closePath()},'#cfc6f4');
+   s.ell(15,40,4,3,'#cfc6f4');s.ell(50,40,4,3,'#cfc6f4');
+   s.render(c,'#4a3a8a',2.8);
+   fE(c,27,24,5,3,'rgba(255,255,255,.55)',-.4);
+   eye(c,27,32,3.2,{col:'#3a2a6a'});eye(c,39,32,3.2,{col:'#3a2a6a'});
+   fE(c,33,41,3,4,'#3a2a6a');fE(c,33,42,1.8,2.2,'#ff8ab0');
+   fE(c,22,38,2.1,1.2,BLUSH);fE(c,44,38,2.1,1.2,BLUSH);}},
+ kretus:{n:'Kretuś',el:'zwykly',base:{hp:68,atk:70,def:62,spd:50,sen:66},cat:.5,xp:82,
+  desc:'Kret-górnik w kasku z lampką. Kopie tunele szybciej, niż ty biegasz.',
+  learn:[[1,'szturch'],[1,'kamien'],[1,'kopniak'],[34,'szybki_atak'],[38,'taran']],
+  draw(c){const s=sketch(),fur='#7a6a5e';
+   s.ell(44,55,5,3.5,fur);s.ell(28,56,5,3.5,fur);
+   s.ell(36,45,17,12,fur);
+   s.ell(19,39,11,9.5,fur);
+   s.ell(13,50,6.5,4.5,'#f2b4a2');
+   s.ell(7,41,4.2,3.6,'#ff8aa0');
+   s.path(k=>{k.moveTo(9,33);k.quadraticCurveTo(19,19,30,31);k.closePath()},'#ffd84a');
+   s.render(c);
+   fE(c,38,50,9,5,'#9a8a7e');
+   r0(c,9,32,21,2,'#e0b030');
+   fE(c,15,26.5,2.6,2.6,'#fff6a0');fE(c,15,26.5,1.2,1.2,'#ffffff');
+   c.strokeStyle='#1d1b2e';c.lineWidth=1.5;c.beginPath();c.arc(16,38,2.2,Math.PI*1.1,Math.PI*1.9);c.stroke();c.beginPath();c.arc(23,38,2.2,Math.PI*1.1,Math.PI*1.9);c.stroke();
+   smile(c,12,44,1.8);fE(c,21.5,43,2,1.2,BLUSH);
+   for(const x of [9,12,15])sL(c,[[x,51],[x-1,54]],'#fffaf0',1.2);}},
+ krysztalozaur:{n:'Kryształozaur',el:'swiatlo',base:{hp:106,atk:90,def:92,spd:60,sen:96},cat:0,xp:160,
+  desc:'Smok z kryształu, strażnik najgłębszej groty. Mroczny kryształ zaćmił jego blask.',
+  learn:[[1,'blysk'],[1,'promien'],[1,'krysztalowy_blask'],[1,'skorupa'],[40,'slonce']],
+  draw(c,o={}){const pure=o.pure,body=pure?'#9ab8f0':'#6a6ac8',cr=pure?'#fff6c0':'#c49aff',bel=pure?'#e8f0ff':'#a8a8e8';
+   const s=sketch();
+   s.path(k=>{k.moveTo(44,46);k.quadraticCurveTo(58,46,62,34);k.quadraticCurveTo(60,48,48,54);k.closePath()},body);
+   for(const [x,y,h] of [[24,26,10],[31,24,13],[38,25,12],[45,30,10],[52,36,8]])s.poly([[x-4,y+3],[x,y-h],[x+4,y+3]],cr);
+   s.ell(24,55,5.5,4.5,body);s.ell(44,55,5.5,4.5,body);
+   s.ell(36,43,16,12,body);
+   s.ell(19,34,6.5,7,body);
+   s.ell(12,27,9,7.5,body);
+   s.poly([[13,21],[16,10],[19,21]],cr);
+   s.render(c);
+   fE(c,36,48,10,5,bel);fE(c,7,30,5,2.5,bel);
+   for(const [x,y,h] of [[31,24,13],[38,25,12]])sL(c,[[x,y-h+3],[x,y]],'#ffffff',1.2);
+   if(!pure){bossGem(c,12,21);fE(c,9,26,2.6,1.8,'#ff3a5a');fE(c,9,26,.8,1.6,'#1d1b2e');brow(c,5.5,22.5,11.5,24)}
+   else{fP(c,starP(12,21,3.6,1.6,5),'#ffffff');eye(c,9,25.5,2.6,{col:'#2a6ad0'});smile(c,6,30,1.8)}
+   for(const [x,y] of [[4,8],[58,12],[60,24]])fP(c,starP(x,y,2.4,1,4,0),cr);}},
+
+ /* ===== WYSPY BURZ ===== */
+ elektrusz:{n:'Elektrusz',el:'blyskawica',base:{hp:62,atk:74,def:56,spd:80,sen:64},cat:.45,xp:88,
+  desc:'Węgorz z błyskawicą w ogonie. Gdy się cieszy, cała zatoka mruga światłem.',
+  learn:[[1,'wstrzas'],[1,'babelki'],[1,'kulisty'],[38,'iskrzacy_pazur'],[42,'grzmot']],
+  draw(c){const s=sketch(),b='#3a5ab0';
+   for(let i=5;i>=1;i--)s.ell(17+i*7.4,38+Math.sin(i*1.15)*7,8.5-i*.55,7.5-i*.5,b);
+   s.poly([[54,38],[63,30],[60,40],[63,48]],'#f5d02a');
+   s.poly([[22,28],[27,20],[30,27],[35,21],[37,29]],'#f5d02a');
+   s.ell(15,33,10,8.5,b);
+   s.render(c);
+   for(let i=1;i<=5;i++)fE(c,17+i*7.4,38+Math.sin(i*1.15)*7-1,2.6-i*.25,1.5,'#ffe24a');
+   fE(c,14,37,6,3,'#8ab0ff');
+   eye(c,12,30,3.2);smile(c,8,36,2);fE(c,16,36,2,1.2,BLUSH);
+   fP(c,boltP(6,16,1.4),'#ffe24a');fP(c,boltP(46,12,1.2),'#ffe24a');}},
+ mewik:{n:'Mewik',el:'wiatr',base:{hp:56,atk:64,def:52,spd:86,sen:70},cat:.5,xp:86,
+  desc:'Mewa, która śpiewa szanty. Zawsze wie, skąd wieje wiatr i gdzie są ryby.',
+  learn:[[1,'podmuch'],[1,'babelki'],[1,'tnacy'],[38,'ostre_skrzydlo'],[42,'tornado']],
+  draw(c){const s=sketch();
+   s.path(leafP(30,37,59,15,7),'#d4dee8');
+   s.poly([[44,44],[59,45],[46,51]],'#8a9aaa');
+   s.ell(32,43,15,10,'#ffffff');
+   s.ell(19,33,9,8,'#ffffff');
+   s.poly([[11,31],[2,33.5],[11,36]],'#ffc23a');
+   s.ell(28,55,3,1.8,'#ff9a3a');s.ell(36,55,3,1.8,'#ff9a3a');
+   s.render(c);
+   fP(c,leafP(50,22,59,15,3),'#4a5a6a');
+   fE(c,5,34.5,1,1,'#e8343a');
+   eye(c,17,31,3);fE(c,21,37,2,1.2,BLUSH);
+   c.strokeStyle='#9ad8ff';c.lineWidth=1.3;c.beginPath();c.arc(8,52,4,Math.PI,TAU);c.stroke();c.beginPath();c.arc(56,56,3,Math.PI,TAU);c.stroke();}},
+ latarnik:{n:'Latarnik',el:'duch',base:{hp:62,atk:68,def:58,spd:66,sen:90},cat:.4,xp:88,
+  desc:'Duszek starej latarni morskiej. Swoją lampką prowadzi zagubione łódki do brzegu.',
+  learn:[[1,'dotyk'],[1,'blysk'],[1,'widmo'],[38,'przenikniecie'],[42,'promien']],
+  draw(c){const gl=c.createRadialGradient(53,44,1,53,44,13);gl.addColorStop(0,'rgba(255,230,120,.8)');gl.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=gl;c.fillRect(38,30,28,28);
+   const s=sketch();
+   s.path(k=>{k.moveTo(30,12);k.bezierCurveTo(50,14,49,40,40,50);k.quadraticCurveTo(30,62,19,53);k.quadraticCurveTo(25,51,21,45);k.bezierCurveTo(11,34,14,12,30,12);k.closePath()},'#aee8e0');
+   s.ell(45,38,4.5,3.2,'#aee8e0');
+   s.path(k=>{k.moveTo(17,18);k.quadraticCurveTo(30,3,43,17);k.closePath()},'#2a4a6a');
+   s.render(c,'#2a5a6a',2.8);
+   r0(c,15,17,30,2.5,'#1a3a5a');
+   sL(c,[[48,38],[53,38],[53,40]],'#5a4a3a',1.4);
+   r0(c,49,40,8,10,'#1d1b2e');r0(c,50,41,6,8,'#ffe27a');r0(c,49,39,8,2,'#c83a3a');r0(c,49,49,8,2,'#c83a3a');
+   eye(c,24,28,3,{col:'#1a4a5a'});eye(c,35,28,3,{col:'#1a4a5a'});smile(c,29.5,33,2.4);
+   fE(c,19,33,2,1.2,BLUSH);fE(c,40,33,2,1.2,BLUSH);}},
+ kokosik:{n:'Kokosik',el:'zwykly',base:{hp:70,atk:70,def:80,spd:44,sen:56},cat:.5,xp:86,
+  desc:'Krab, który nosi połówkę kokosa jak domek. Gdy się boi, chowa się cały.',
+  learn:[[1,'szturch'],[1,'skorupa'],[1,'szczypce'],[38,'szybki_atak'],[42,'taran']],
+  draw(c){const s=sketch();
+   for(const [x,dx] of [[18,-8],[21,-9],[46,8],[43,9]])s.path(k=>{k.moveTo(x,48);k.lineTo(x+dx,55);k.lineTo(x+dx*.7,58);k.lineTo(x+1,51)},'#c85a3a');
+   s.ell(9,40,5.5,4.5,'#e8805a');s.ell(55,40,5.5,4.5,'#e8805a');
+   s.ell(32,47,17,8.5,'#ec8a62');
+   s.path(k=>{k.moveTo(12,43);k.bezierCurveTo(12,15,52,15,52,43);k.closePath()},'#8a5a32');
+   s.render(c);
+   for(let i=0;i<14;i++){const a=Math.PI*(1.1+i*.06),x=32+Math.cos(a)*17,y=40+Math.sin(a)*16;sL(c,[[x,y],[x+Math.cos(a)*2.6,y+Math.sin(a)*2.6]],'#5a3a1e',1)}
+   fE(c,26,30,2,2.2,'#4a2a12');fE(c,32,27,2,2.2,'#4a2a12');fE(c,38,30,2,2.2,'#4a2a12');
+   r0(c,12,41,40,2.5,'#f4e6c8');
+   eye(c,26,47,2.8);eye(c,38,47,2.8);smile(c,32,50,2.2);
+   fE(c,21,50,1.8,1.1,BLUSH);fE(c,43,50,1.8,1.1,BLUSH);}},
+ burzogon:{n:'Burzogon',el:'blyskawica',base:{hp:108,atk:96,def:84,spd:84,sen:84},cat:0,xp:170,
+  desc:'Morski smok burz. Mroczny kryształ zamienił jego śpiew w ryk sztormu.',
+  learn:[[1,'wstrzas'],[1,'kulisty'],[1,'fala'],[1,'burza'],[44,'grzmot']],
+  draw(c,o={}){const pure=o.pure,body=pure?'#3a7ad0':'#24407a',fin=pure?'#fff27a':'#f5d02a',bel=pure?'#ffe9a0':'#e8c040';
+   const s=sketch();
+   s.path(boltP(57,15,2.6),fin);
+   s.path(k=>{k.moveTo(46,40);k.quadraticCurveTo(58,34,56,20);k.lineTo(60,22);k.quadraticCurveTo(64,40,48,48);k.closePath()},body);
+   s.ell(38,50,17,8,body);
+   s.ell(43,37,11,8.5,body);
+   s.poly([[30,30],[33,20],[37,28],[41,18],[44,29],[49,22],[50,32]],fin);
+   s.path(k=>{k.moveTo(32,40);k.quadraticCurveTo(22,36,20,28);k.lineTo(28,26);k.quadraticCurveTo(30,32,38,34);k.closePath()},body);
+   s.poly([[13,18],[11,6],[18,15]],fin);s.poly([[19,16],[22,5],[24,17]],fin);
+   s.ell(16,23,10,7.5,body);
+   s.render(c);
+   fE(c,38,53,12,3,bel);fE(c,10,27,5,2.4,bel);
+   if(!pure){bossGem(c,17,17);fE(c,12,22,2.6,1.8,'#ff3a5a');fE(c,12,22,.8,1.6,'#1d1b2e');brow(c,8.5,18.5,14.5,20)}
+   else{fP(c,starP(17,17,3.6,1.6,5),'#ffffff');eye(c,12,21.5,2.6,{col:'#2a6ad0'});smile(c,9,26,1.8)}
+   fP(c,boltP(6,44,1.6),fin);fP(c,boltP(28,8,1.2),fin);}},
+
+ /* ===== GWIEZDNE RUINY ===== */
+ chmurek:{n:'Chmurek',el:'wiatr',base:{hp:66,atk:62,def:64,spd:78,sen:76},cat:.45,xp:90,
+  desc:'Żywa chmurka. Gdy jest smutny, pada z niego deszczyk, a gdy wesoły — tęcza.',
+  learn:[[1,'podmuch'],[1,'obloki'],[1,'tnacy'],[42,'ostre_skrzydlo'],[46,'zamiec']],
+  draw(c){const s=sketch();
+   s.ell(32,46,19,8,'#eef6ff');
+   s.ell(19,39,10,9,'#ffffff');s.ell(45,39,10,9,'#ffffff');
+   s.ell(32,33,13.5,12.5,'#ffffff');
+   s.render(c,'#6a8ab8',2.6);
+   fE(c,32,46,17,6.5,'#eef6ff');fE(c,32,38,14,8,'#ffffff');
+   eye(c,27,37,3.1,{col:'#3a5a9a'});eye(c,37,37,3.1,{col:'#3a5a9a'});smile(c,32,41,2.6);
+   fE(c,22,42,2.2,1.3,BLUSH);fE(c,42,42,2.2,1.3,BLUSH);
+   for(const [col,y] of [['#ff7a7a',58],['#ffd84a',60],['#7ad0ff',62]]){c.strokeStyle=col;c.lineWidth=1.4;c.beginPath();c.arc(32,y+8,y-44,Math.PI*1.15,Math.PI*1.85);c.stroke()}}},
+ promyk:{n:'Promyk',el:'swiatlo',base:{hp:62,atk:68,def:58,spd:80,sen:92},cat:.4,xp:92,
+  desc:'Pisklę z gwiazdy. Codziennie rano pomaga słońcu wstać.',
+  learn:[[1,'blysk'],[1,'podmuch'],[1,'promien'],[42,'swietlisty_cios'],[46,'slonce']],
+  draw(c){const gr=c.createRadialGradient(32,38,4,32,38,30);gr.addColorStop(0,'rgba(255,240,150,.5)');gr.addColorStop(1,'rgba(255,240,150,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);
+   const s=sketch();
+   s.path(starP(32,38,29,21,10),'#fff3b0');
+   s.ell(14,40,6,4,'#ffd84a',-.5);s.ell(50,40,6,4,'#ffd84a',.5);
+   s.path(starP(32,39,21,13,5),'#ffe066');
+   s.ell(27,59,2.6,1.6,'#ff9a2a');s.ell(37,59,2.6,1.6,'#ff9a2a');
+   s.render(c,'#8a5a1a',2.6);
+   eye(c,27,37,3,{col:'#6a3a0a'});eye(c,37,37,3,{col:'#6a3a0a'});
+   fP(c,k=>{k.moveTo(30,41);k.lineTo(34,41);k.lineTo(32,44)},'#ff8a2a');
+   fE(c,23,42,2,1.2,BLUSH);fE(c,41,42,2,1.2,BLUSH);}},
+ kometka:{n:'Kometka',el:'psychika',base:{hp:62,atk:64,def:58,spd:82,sen:94},cat:.4,xp:92,
+  desc:'Mała kometa, która zgubiła drogę na niebie. Spełnia życzenia... czasem.',
+  learn:[[1,'mysl'],[1,'blysk'],[1,'psifala'],[42,'kometa'],[46,'sen_mocy']],
+  draw(c){const s=sketch();
+   s.path(k=>{k.moveTo(29,30);k.quadraticCurveTo(46,18,62,4);k.quadraticCurveTo(55,26,40,49);k.closePath()},'#c88aff');
+   s.ell(26,40,14,13,'#ff9ae0');
+   s.render(c,'#7a2a8a',2.8);
+   fP(c,k=>{k.moveTo(33,33);k.quadraticCurveTo(47,22,59,9);k.quadraticCurveTo(52,27,40,43);k.closePath()},'#f2c8ff');
+   for(const [x,y,r] of [[50,20,3],[56,10,2.4],[44,34,2.2]])fP(c,starP(x,y,r,r*.4,4,0),'#ffffff');
+   fP(c,starP(26,30,3,1.3,5),'#fff3a8');
+   eye(c,21,40,3.2,{col:'#7a2a8a'});eye(c,31,40,3.2,{col:'#7a2a8a'});smile(c,26,45,2.4);
+   fE(c,16,45,2,1.2,BLUSH);fE(c,36,45,2,1.2,BLUSH);}},
+ ogoniak:{n:'Ogoniak',el:'zwykly',base:{hp:66,atk:70,def:60,spd:84,sen:70},cat:.5,xp:90,
+  desc:'Wiewiórka z obłoków. Zbiera gwiezdne orzeszki i chowa je w chmurach na zimę.',
+  learn:[[1,'szturch'],[1,'szybki_atak'],[1,'kopniak'],[42,'skupienie'],[46,'taran']],
+  draw(c){const s=sketch();
+   s.path(k=>{k.moveTo(38,53);k.bezierCurveTo(63,52,65,20,51,9);k.bezierCurveTo(44,5,37,13,44,19);k.bezierCurveTo(52,26,48,40,34,45);k.closePath()},'#d88a4a');
+   s.ell(26,57,4,2.6,'#c87a3a');s.ell(36,57,4,2.6,'#c87a3a');
+   s.ell(30,46,11,10.5,'#e8a060');
+   s.poly([[15,26],[14,13],[22,22]],'#e8a060');s.poly([[24,22],[29,10],[30,25]],'#e8a060');
+   s.ell(21,32,10,9,'#e8a060');
+   s.render(c);
+   fP(c,k=>{k.moveTo(48,15);k.bezierCurveTo(57,22,56,40,43,47);k.bezierCurveTo(50,38,52,25,48,15)},'#f4c088');
+   fE(c,30,49,6.5,6.5,'#fff0d8');
+   fE(c,21,46,4,3.6,'#8a5a2a');fP(c,starP(21,45,2.6,1.1,5),'#ffe066');
+   eye(c,17,30,3);eye(c,26,30,3);fE(c,13,35,1.6,1.2,'#5a2a1a');
+   fE(c,14,37,1.9,1.1,BLUSH);fE(c,29,36,1.9,1.1,BLUSH);
+   sL(c,[[15,20],[14,13]],'#a85a2a',1.2);sL(c,[[29,10],[28,18]],'#a85a2a',1.2);}},
+ zacmion:{n:'Zaćmion',el:'cien',base:{hp:112,atk:100,def:88,spd:90,sen:96},cat:0,xp:190,
+  desc:'Smok zaćmienia z serca spadającej gwiazdy. To on — cierpiąc — rozsyłał Mroczne Odłamki.',
+  learn:[[1,'pazur'],[1,'mrok'],[1,'otchlan'],[1,'psifala'],[50,'zacmienie']],
+  draw(c,o={}){const pure=o.pure,body=pure?'#2a3a7a':'#1e1630',wing=pure?'#3a4a9a':'#2e2048',cor=pure?'#bfe0ff':'#ffb84a';
+   const gr=c.createRadialGradient(32,30,8,32,30,30);gr.addColorStop(0,cor);gr.addColorStop(.55,cor+'aa');gr.addColorStop(1,cor+'00');c.fillStyle=gr;c.fillRect(0,0,64,64);
+   const s=sketch();
+   s.path(k=>{k.moveTo(24,36);k.lineTo(2,18);k.lineTo(6,30);k.lineTo(0,34);k.lineTo(8,40);k.lineTo(4,48);k.lineTo(24,46);k.closePath()},wing);
+   s.path(k=>{k.moveTo(40,36);k.lineTo(62,18);k.lineTo(58,30);k.lineTo(64,34);k.lineTo(56,40);k.lineTo(60,48);k.lineTo(40,46);k.closePath()},wing);
+   s.path(k=>{k.moveTo(38,50);k.quadraticCurveTo(52,58,58,52);k.quadraticCurveTo(52,62,36,56);k.closePath()},body);
+   s.ell(26,56,4.5,3.5,body);s.ell(38,56,4.5,3.5,body);
+   s.ell(32,42,13,13,body);
+   s.poly([[24,18],[20,6],[28,15]],cor);s.poly([[40,18],[44,6],[36,15]],cor);
+   s.ell(32,25,10.5,9.5,body);
+   s.render(c);
+   fE(c,32,46,7,6,pure?'#4a5aaa':'#3a2a5a');
+   if(!pure){bossGem(c,32,18);fE(c,27,26,2.8,1.9,'#ff3a5a');fE(c,37,26,2.8,1.9,'#ff3a5a');fE(c,27,26,.8,1.7,'#1d1b2e');fE(c,37,26,.8,1.7,'#1d1b2e');brow(c,23.5,22.5,29.5,24);brow(c,40.5,22.5,34.5,24)}
+   else{fP(c,starP(32,18,4,1.8,5),'#ffffff');eye(c,27,26,2.8,{col:'#4a8aff'});eye(c,37,26,2.8,{col:'#4a8aff'});smile(c,32,30,2)}
+   for(const [x,y] of [[6,8],[58,8],[4,58],[60,60]])fP(c,starP(x,y,2.4,1,4,0),cor);}},
 };
 const STARTERS=['iskrzyk','kropelek','pnaczek'];
 /* ---------- EWOLUCJE DLA WSZYSTKICH (dorosła forma = młoda + dodatki) ---------- */
@@ -972,6 +1281,10 @@ const ACC={
  bolts:{det(c,o){fP(c,boltP(7,26,3),'#ffe24a');fP(c,boltP(57,26,3),'#ffe24a');fP(c,boltP(52,6,1.8),'#fff27a')}},
  orbs:{det(c,o){for(const [x,y] of [[7,14],[57,16],[56,54]]){fE(c,x,y,4.5,4.5,'#1d1b2e');fE(c,x,y,3.6,3.6,o.col);fE(c,x-1.2,y-1.2,1.3,1.3,'#fff')}}},
  stars:{det(c,o){for(const [x,y,r] of [[6,8,3.5],[58,10,3],[60,40,2.6],[4,36,2.6]])fP(c,starP(x,y,r,r*.4,4,0),'#fff6b0')}},
+ ring:{pre(c,o){c.lineWidth=4.4;c.strokeStyle='#1d1b2e';c.beginPath();c.ellipse(32,40,30,8,-.22,Math.PI,TAU);c.stroke();c.lineWidth=2.4;c.strokeStyle=o.lt;c.stroke()},
+  det(c,o){c.lineWidth=4.4;c.strokeStyle='#1d1b2e';c.beginPath();c.ellipse(32,40,30,8,-.22,0,Math.PI);c.stroke();c.lineWidth=2.4;c.strokeStyle=o.lt;c.stroke();for(const [x,y] of [[4,46],[58,36]]){fE(c,x,y,2.6,2.6,'#1d1b2e');fE(c,x,y,1.8,1.8,'#fff6b0')}}},
+ shards:{back(s,o){for(const [x,y,h] of [[7,20,8],[57,18,8],[5,47,6],[59,49,6],[46,5,5]])s.poly([[x,y-h],[x+h*.5,y],[x,y+h],[x-h*.5,y]],o.lt)},det(c,o){for(const [x,y,h] of [[7,20,8],[57,18,8]])sL(c,[[x,y-h+2],[x,y+h-3]],'#ffffff',1)}},
+ comet:{back(s,o){s.path(k=>{k.moveTo(38,34);k.quadraticCurveTo(54,22,64,3);k.quadraticCurveTo(61,26,46,44);k.closePath()},o.lt);s.path(k=>{k.moveTo(28,30);k.quadraticCurveTo(36,14,40,0);k.quadraticCurveTo(44,16,36,32);k.closePath()},o.col)},det(c,o){for(const [x,y,r] of [[56,14,2.6],[60,24,2],[40,6,2]])fP(c,starP(x,y,r,r*.4,4,0),'#ffffff')}},
  flowers:{det(c,o){for(const [x,y,col] of [[6,30,'#ff7ab4'],[58,28,'#ffd84a'],[9,12,'#ffffff'],[55,10,'#ff7ab4'],[32,4,'#c87aff']])fP(c,starP(x,y,4,1.8,5),col)}}
 };
 function evoDraw(base,o){return(c,opt={})=>{
@@ -1016,17 +1329,106 @@ const EVOS=[
  ['lawik',28,'ognislaw','Ognisław','Dorosły Lawik. Wielki pies z lawy, ciepły jak kominek.',['flames','mane'],28,19],
  ['pingul',28,'pingwar','Pingwar','Dorosły Pingul. Król lodowego jeziora.',['crown','fins'],32,8],
  ['szronosmok',38,'zamieciosmok','Zamieciosmok','Dorosły Szronosmok. Jego oddech maluje szron na całych górach.',['aura','crown','spikes'],16,13],
+ // nowe linie (Wulkan, Jaskinie, Wyspy, Ruiny)
+ ['tuptus',36,'dzikoryj','Dzikoryj','Dorosły Tuptuś. Ryje tak mocno, że z ziemi tryskają gorące źródła.',['mane','horns'],20,28],
+ ['piorunek',36,'gromptak','Gromptak','Dorosły Piorunek. Gdy rozkłada skrzydła, grzmi nad całym wulkanem.',['wings','bolts'],23,22],
+ ['lawogrzbiet',44,'wulkanozolw','Wulkanożółw','Dorosły Lawogrzbiet. Na jego skorupie wyrósł cały łańcuch wulkanów.',['flames','rocks'],9,33,'#ff8a3a'],
+ ['krysztalek',40,'krysztalis','Kryształis','Dorosły Kryształek. Jego kolce lśnią wszystkimi kolorami tęczy.',['rays','shards'],32,30],
+ ['nietoperek',39,'nietopyr','Nietopyr','Dorosły Nietoperek. Lata tak cicho, że nie słyszy go nawet echo.',['aura','spikes'],32,25],
+ ['echownik',40,'echozjaw','Echozjaw','Dorosły Echownik. Jego głos odbija się w jaskiniach przez całą noc.',['wisps','ring'],32,20],
+ ['kretus',39,'kretor','Kretor','Dorosły Kretuś. Wykopał tunel aż pod morzem!',['rocks','crown'],19,24,'#a8a8b8'],
+ ['krysztalozaur',48,'krysztalodon','Kryształodon','Dorosły Kryształozaur. W jego wnętrzu świeci małe słońce.',['shards','aura','crown'],12,20],
+ ['elektrusz',43,'gromowegorz','Gromowęgorz','Dorosły Elektrusz. Jednym błyskiem oświetla całą zatokę.',['bolts','fins'],15,25],
+ ['mewik',42,'mewolot','Mewolot','Dorosły Mewik. Przelatuje nad oceanem bez chwili odpoczynku.',['wings','stars'],19,25],
+ ['latarnik',44,'latarniak','Latarniak','Dorosły Latarnik. Jego światło widać z drugiego końca morza.',['wisps','halo'],30,8],
+ ['kokosik',42,'kokosior','Kokosior','Dorosły Kokosik. Zamiast kokosa nosi na plecach całą palmę!',['leaves','spikes'],32,22,'#8a5a32'],
+ ['burzogon',52,'burzowaz','Burzowąż','Dorosły Burzogon. Pływa w chmurach jak w morzu.',['bolts','aura','crown'],16,15],
+ ['chmurek',46,'chmurnik','Chmurnik','Dorosły Chmurek. Potrafi zasłonić słońce nad całą wyspą.',['wings','orbs'],32,21],
+ ['promyk',47,'promienik','Promienik','Dorosły Promyk. Jego pióra świecą jak poranne słońce.',['halo','wings'],32,16],
+ ['kometka',47,'kometa','Kometa','Dorosła Kometka. Leci przez niebo, zostawiając za sobą gwiezdny pył.',['comet','stars'],26,27],
+ ['ogoniak',46,'puszyslaw','Puszysław','Dorosły Ogoniak. Ogonem jak spadochronem szybuje między chmurami.',['stars','mane'],21,23],
+ ['zacmion',55,'zacmiosmok','Zaćmiosmok','Dorosły Zaćmion. Jego skrzydła zasłaniają całe niebo.',['aura','spikes','crown'],32,16],
 ];
 for(const [b,lvl,k,n,desc,acc,hx,hy,col] of EVOS){const B=SPECIES[b],el=B.el,c0=col||EL[el].c,boss=B.cat===0,add=boss?10:20;
  B.evo={lvl,to:k};
- SPECIES[k]={n,el,desc,base:{hp:B.base.hp+add,atk:B.base.atk+add+2,def:B.base.def+add,spd:B.base.spd+add-2,sen:B.base.sen+add-4},cat:.2,xp:boss?B.xp+40:150,evoMove:EVO_MOVE[el],
+ SPECIES[k]={n,el,desc,base:{hp:B.base.hp+add,atk:B.base.atk+add+2,def:B.base.def+add,spd:B.base.spd+add-2,sen:B.base.sen+add-4},cat:.2,xp:boss?B.xp+40:Math.max(150,B.xp+60),evoMove:EVO_MOVE[el],
   learn:B.learn.concat([[lvl+6,LATE_MOVE[el]]]),
   draw:evoDraw(b,{acc,hx,hy,col:c0,lt:shade(c0,1.25),dk:shade(c0,.62),fl:el==='ogien'?'#ffb02a':c0})}}
+/* ---------- TRZECIE FORMY (ostateczna forma = dorosła + nowe dodatki) ---------- */
+const ULT_MOVE={ogien:'meteor_ognia',woda:'tsunami',natura:'gniew_lasu',blyskawica:'wyladowanie',ziemia:'wstrzas_ziemi',wiatr:'cyklon',swiatlo:'gwiezdny_deszcz',cien:'zacmienie',duch:'zjawa',psychika:'telekineza',zwykly:'mega_cios'};
+const MID_MOVE={ogien:'ognisty_pazur',woda:'wodny_bicz',natura:'nasiona',blyskawica:'iskrzacy_pazur',ziemia:'glazowy_grad',wiatr:'ostre_skrzydlo',swiatlo:'swietlisty_cios',cien:'cienisty_skok',duch:'przenikniecie',psychika:'kometa',zwykly:'szybki_atak'};
+// [młoda forma linii, poziom, klucz, nazwa, opis, dodatki, czubek głowy x, y, kolor dodatków]
+const EVOS3=[
+ ['iskrzyk',30,'pozarolis','Pożarolis','Ostateczna forma Iskrzyka. Jego ogon płonie jak mała kometa.',['comet','aura','stars'],30,14],
+ ['kropelek',30,'oceanor','Oceanor','Ostateczna forma Kropelka. Nosi w sobie całe gwiezdne morze.',['ring','orbs','aura'],32,14],
+ ['pnaczek',30,'pradrzewor','Pradrzewor','Ostateczna forma Pnączka. Na jego grzbiecie rośnie cały mały las.',['leaves','flowers','aura'],32,14],
+ ['woltus',32,'burzozuk','Burzożuk','Ostateczna forma Woltusia. Zbiera pioruny jak kolekcję znaczków.',['bolts','ring','aura'],32,14],
+ ['glazik',32,'glazogor','Głazogór','Ostateczna forma Głazika. Wielki jak góra i równie spokojny.',['rocks','shards','aura'],32,14,'#c0955f'],
+ ['pierzak',31,'orkanor','Orkanor','Ostateczna forma Pierzaka. Jednym machnięciem skrzydeł zmienia pogodę.',['wings','comet','aura'],32,14],
+ ['lumek',30,'solaria','Solaria','Ostateczna forma Lumka. Świeci jaśniej niż Księżyc w pełni.',['rays','stars','ring'],32,14],
+ ['mrokot',34,'mrokowlad','Mrokowład','Ostateczna forma Mrokota. Skrzydlaty król kotów nocy.',['wings','orbs'],30,19],
+ ['ciernik',32,'kolcodrzew','Kolcodrzew','Ostateczna forma Ciernika. Jego kolce kwitną złotymi kwiatami.',['aura','spikes','crown'],21,38],
+ ['magmak',34,'magmatytan','Magmatytan','Ostateczna forma Magmaka. Chodzący wulkan o gorącym sercu.',['rocks','aura','crown'],32,21,'#ff7a2f'],
+ ['zmrocznik',40,'zmierzchowilk','Zmierzchowilk','Ostateczna forma Zmrocznika. Gdy wyje, gwiazdy mrugają do niego.',['wings','orbs','halo'],21,20],
+ ['piaskun',36,'pustynnik','Pustynnik','Ostateczna forma Piaskuna. Strażnik wszystkich pustyń świata.',['aura','rays','halo'],31,12],
+ ['kaktusik',36,'kaktusaur','Kaktusaur','Ostateczna forma Kaktusika. Kwitnie gwiazdami zamiast kwiatów.',['aura','stars','crown'],32,8],
+ ['rosik',36,'zrodlak','Źródlak','Ostateczna forma Rosika. Gdzie stanie, tryska czyste źródło.',['ring','leaves','crown'],13,33],
+ ['wirek',36,'cyklonor','Cyklonor','Ostateczna forma Wirka. Sam jest małym tornadem.',['comet','spikes','stars'],33,10],
+ ['skarabek',38,'solskarab','Solskarab','Ostateczna forma Skarabka. Toczy przed sobą prawdziwe słońce.',['aura','wings','stars'],32,27],
+ ['skorpik',38,'jadokrol','Jadokról','Ostateczna forma Skorpika. Władca nocnych piasków.',['crown','wings','orbs'],21,38],
+ ['piaskor',44,'pustynodon','Pustynodon','Ostateczna forma Piaskora. Gdy się przeciąga, przesuwają się wydmy.',['aura','spikes','halo'],16,31],
+ ['rybik',34,'rekinior','Rekinior','Ostateczna forma Rybika. Najszybszy władca głębin.',['ring','aura','crown'],26,24],
+ ['krabol',38,'krabotron','Krabotron','Ostateczna forma Krabola. Jego szczypce są twarde jak diament.',['shards','aura','spikes'],32,18,'#ff8a6a'],
+ ['meduzka',38,'glebinia','Głębinia','Ostateczna forma Meduzki. Jej myśli słychać w całym oceanie.',['ring','wisps','stars'],32,8],
+ ['kicaj',36,'chmuroskok','Chmuroskok','Ostateczna forma Kicaja. Skacze z chmury na chmurę.',['wings','aura','crown'],32,19],
+ ['bzyczek',36,'burzoszerszen','Burzoszerszeń','Ostateczna forma Bzyczka. Bzyczy jak cała burza naraz.',['aura','orbs','spikes'],32,25],
+ ['kwiatek',37,'rozanella','Różanella','Ostateczna forma Kwiatka. Królowa wszystkich ogrodów.',['wings','aura','stars'],32,8],
+ ['motylek',37,'teczolot','Tęczolot','Ostateczna forma Motylka. Jej skrzydła mienią się wszystkimi kolorami.',['rays','stars','halo'],32,15],
+ ['zarek',36,'slonecznar','Słoneczar','Ostateczna forma Żarka. Świeci jak małe słońce w środku nocy.',['rays','wings','crown'],28,23],
+ ['rogacz',46,'gajowladca','Gajowładca','Ostateczna forma Łąkoroga. Gdzie stąpnie, wyrasta pradawny las.',['rays','crown','stars'],18,18],
+ ['zabol',40,'burzorech','Burzorech','Ostateczna forma Żabola. Jego rechot przywołuje burzę.',['bolts','aura','spikes'],32,20],
+ ['blednik',40,'widmar','Widmar','Ostateczna forma Błędnika. Latarnia dusz na bagnach.',['ring','orbs','stars'],32,8],
+ ['mglik',41,'mglawica','Mgławica','Ostateczna forma Mglika. Utkana z gwiazd i mgły.',['stars','aura','halo'],32,17],
+ ['traszka',40,'salamagma','Salamagma','Ostateczna forma Traszki. Pływa w lawie jak w ciepłej kąpieli.',['rocks','aura','crown'],15,31,'#ff7a2f'],
+ ['grzybek',41,'grzyboczar','Grzyboczar','Ostateczna forma Grzybka. Rzuca czary prosto ze snów.',['ring','wisps','aura'],32,8],
+ ['bagnior',48,'bagnotytan','Bagnotytan','Ostateczna forma Bagniora. Władca wszystkich mokradeł świata.',['ring','orbs','stars'],32,20],
+ ['sniezek',44,'lodomamut','Lodomamut','Ostateczna forma Śnieżka. Wielki i chłodny jak lodowiec.',['shards','aura','horns'],32,22,'#9fd8ff'],
+ ['kozik',44,'granitorog','Granitoróg','Ostateczna forma Kozika. Jego rogi kruszą granit.',['shards','aura','crown'],28,21,'#a8a8b8'],
+ ['sowik',45,'gwiezdnosow','Gwiezdnosów','Ostateczna forma Sowika. Zna imię każdej gwiazdy.',['stars','ring','aura'],32,20],
+ ['lawik',44,'magmaogar','Magmaogar','Ostateczna forma Lawika. Ogniste psisko o złotym sercu.',['rocks','aura','crown'],28,19,'#ff7a2f'],
+ ['pingul',44,'lodocesarz','Lodocesarz','Ostateczna forma Pingula. Cesarz wszystkich lodów.',['shards','aura','stars'],32,8,'#9fd8ff'],
+ ['szronosmok',52,'zorzosmok','Zorzosmok','Ostateczna forma Szronosmoka. Na jego skrzydłach tańczy zorza polarna.',['wings','rays','stars'],16,13],
+ ['tuptus',50,'wielkodzik','Wielkodzik','Ostateczna forma Tuptusia. Ryje tunele w samym wulkanie.',['flames','aura','crown'],20,28,'#ff9a5a'],
+ ['piorunek',50,'burzoorzel','Burzoorzeł','Ostateczna forma Piorunka. Król burzowych chmur.',['aura','crown','stars'],23,22],
+ ['lawogrzbiet',56,'wulkanotort','Wulkanotort','Ostateczna forma Lawogrzbietu. Prastary jak same góry.',['aura','spikes','halo'],9,33,'#ff8a3a'],
+ ['krysztalek',52,'diamentor','Diamentor','Ostateczna forma Kryształka. Twardy jak diament i jasny jak gwiazda.',['aura','ring','crown'],32,30],
+ ['nietoperek',52,'mrokoskrzyd','Mrokoskrzyd','Ostateczna forma Nietoperka. Jego skrzydła są jak nocne niebo.',['wings','stars','crown'],32,25],
+ ['echownik',53,'grotowidmo','Grotowidmo','Ostateczna forma Echownika. Strażnik najgłębszych jaskiń.',['orbs','aura','halo'],32,20],
+ ['kretus',52,'kretomistrz','Kretomistrz','Ostateczna forma Kretusia. Mistrz podziemnych tuneli.',['shards','aura','stars'],19,24],
+ ['krysztalozaur',58,'diamentozaur','Diamentozaur','Ostateczna forma Kryształozaura. Lśni jak tysiąc gwiazd.',['rays','wings','halo'],12,20],
+ ['elektrusz',54,'sztormowegorz','Sztormowęgorz','Ostateczna forma Elektrusza. Pan morskich błyskawic.',['aura','crown','stars'],15,25],
+ ['mewik',54,'albatron','Albatron','Ostateczna forma Mewika. Okrąża świat w jeden dzień.',['comet','aura','crown'],19,25],
+ ['latarnik',55,'latarnion','Latarnion','Ostateczna forma Latarnika. Jego światło prowadzi nawet gwiazdy.',['rays','orbs','aura'],30,8],
+ ['kokosik',54,'palmokrab','Palmokrab','Ostateczna forma Kokosika. Nosi na grzbiecie całą wyspę.',['flowers','aura','crown'],32,22],
+ ['burzogon',60,'sztormosmok','Sztormosmok','Ostateczna forma Burzogona. Gdy ryczy, ocean staje dęba.',['wings','ring','stars'],16,15],
+ ['chmurek',56,'oblokor','Obłokor','Ostateczna forma Chmurka. Nosi na sobie całą tęczę.',['rays','crown','stars'],32,21],
+ ['promyk',57,'switolot','Świtolot','Ostateczna forma Promyka. Przynosi świt każdego ranka.',['rays','comet','aura'],32,16],
+ ['kometka',57,'galaktia','Galaktia','Ostateczna forma Kometki. W jej ogonie wiruje cała galaktyka.',['ring','aura','halo'],26,27],
+ ['ogoniak',56,'oblokowior','Obłokowiór','Ostateczna forma Ogoniaka. Mieszka na najwyższej chmurze.',['wings','aura','crown'],21,23],
+ ['zacmion',60,'mrokozorza','Mrokozorza','Ostateczna forma Zaćmiona. Tam, gdzie leci, noc staje się piękna.',['wings','ring','stars'],32,16],
+];
+for(const [b,lvl,k,n,desc,acc,hx,hy,col] of EVOS3){const k2=SPECIES[b].evo.to,B2=SPECIES[k2],el=B2.el,c0=col||EL[el].c,boss=SPECIES[b].cat===0,add=boss?10:16;
+ B2.evo={lvl,to:k};
+ SPECIES[k]={n,el,desc,base:{hp:B2.base.hp+add,atk:B2.base.atk+add+2,def:B2.base.def+add,spd:B2.base.spd+add-2,sen:B2.base.sen+add-4},cat:.1,xp:B2.xp+70,evoMove:ULT_MOVE[el],third:1,
+  learn:B2.learn.concat([[lvl+4,MID_MOVE[el]]]),
+  draw:evoDraw(k2,{acc,hx,hy,col:c0,lt:shade(c0,1.25),dk:shade(c0,.62),fl:el==='ogien'?'#ffb02a':c0})}}
 const DEX_BASE=['iskrzyk','kropelek','pnaczek','woltus','glazik','pierzak','lumek','mrokot','ciernik','magmak','zmrocznik',
  'piaskun','kaktusik','rosik','wirek','skarabek','skorpik','piaskor','rybik','krabol','meduzka',
  'kicaj','bzyczek','kwiatek','motylek','zarek','rogacz','zabol','blednik','mglik','traszka','grzybek','bagnior',
- 'sniezek','kozik','sowik','lawik','pingul','szronosmok'];
-const DEX_ORDER=[];for(const k of DEX_BASE){DEX_ORDER.push(k);const e=SPECIES[k].evo;if(e)DEX_ORDER.push(e.to)}
+ 'sniezek','kozik','sowik','lawik','pingul','szronosmok',
+ 'tuptus','piorunek','lawogrzbiet','krysztalek','nietoperek','echownik','kretus','krysztalozaur',
+ 'elektrusz','mewik','latarnik','kokosik','burzogon','chmurek','promyk','kometka','ogoniak','zacmion'];
+const DEX_ORDER=[];for(const k of DEX_BASE){let x=k;while(x){DEX_ORDER.push(x);x=SPECIES[x].evo&&SPECIES[x].evo.to}}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const SPR={};
 function sprite(sp,pure){const k=sp+(pure?'_p':'');if(SPR[k])return SPR[k];
@@ -1080,7 +1482,7 @@ function personURL(lk){const s=personImg(lk,'down',0);return s.toDataURL()}
 
 /* ---------- KAFELKI ---------- */
 const TILE={};
-function tileImg(t,v,f){const k=t+v+'_'+f;if(TILE[k])return TILE[k];const c=document.createElement('canvas');c.width=c.height=16;paintTile(c.getContext('2d'),t,v,f);return TILE[k]=c;}
+function tileImg(t,v,f){let k=t+v+'_'+f;if(t==='ß'||t==='ş'){BERRY_GROUND=(MD&&MD.ground)||'.';k+=CUR}if(TILE[k])return TILE[k];const c=document.createElement('canvas');c.width=c.height=16;paintTile(c.getContext('2d'),t,v,f);return TILE[k]=c;}
 function paintTile(x,t,v,f){
  const R=mulberry32(v*7919+t.charCodeAt(0)*104729+1);
  const r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
@@ -1091,6 +1493,10 @@ function paintTile(x,t,v,f){
  const mud=()=>{r(0,0,16,16,'#5a7a42');for(let i=0;i<8;i++)r(R()*16|0,R()*16|0,1,1,'#4a6a36');for(let i=0;i<4;i++)r(R()*16|0,R()*16|0,1,1,'#6e8e52');if(v===3)el(4+R()*8,4+R()*8,2.5,1.4,'#4a6a50')};
  const snow=()=>{r(0,0,16,16,'#eef4fa');for(let i=0;i<6;i++)r(R()*16|0,R()*16|0,1,1,'#d4e0ee');for(let i=0;i<3;i++)r(R()*16|0,R()*16|0,1,1,'#ffffff');if(v%2){const yy=3+R()*10|0,xx=R()*8|0;r(xx,yy,5,1,'#dce6f2')}};
  const floor=()=>{r(0,0,16,16,'#c8945a');for(const y of [3,7,11,15])r(0,y,16,1,'#a87440');r((v*5)%14+1,0,1,3,'#a87440');r((v*7+4)%14+1,4,1,3,'#a87440');r((v*3+8)%14+1,8,1,3,'#a87440');r((v*11+2)%14+1,12,1,3,'#a87440')};
+ const ash=()=>{r(0,0,16,16,'#5a4e54');for(let i=0;i<8;i++)r(R()*16|0,R()*16|0,1,1,'#4a3e44');for(let i=0;i<4;i++)r(R()*16|0,R()*16|0,1,1,'#6e6268');if(v===3)r(R()*14|0,R()*14|0,2,1,'#7a3a2a')};
+ const cave=()=>{r(0,0,16,16,'#3e3956');for(let i=0;i<8;i++)r(R()*16|0,R()*16|0,1,1,'#322d48');for(let i=0;i<4;i++)r(R()*16|0,R()*16|0,1,1,'#4e4a6a');if(v===2)r(R()*15|0,R()*15|0,1,1,'#7af0e0')};
+ const cloud=()=>{r(0,0,16,16,'#e6e0f8');el(4+R()*8,4+R()*8,5,3,'#f6f2ff');for(let i=0;i<4;i++)r(R()*16|0,R()*16|0,1,1,'#d2caee');if(v===1)r(R()*15|0,R()*15|0,1,1,'#ffe08a')};
+ const sL0=(_,pts,col)=>{x.strokeStyle=col;x.lineWidth=1;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0]+.5,p[1]+.5):x.moveTo(p[0]+.5,p[1]+.5));x.stroke()};
  switch(t){
  case '.':grass();break;
  case ',':r(0,0,16,16,'#3e9a3a');for(const by of [8,16])for(let bx=0;bx<16;bx+=4){const o=by===8?0:2;r(bx+o,by-6,1,5,'#2a7a2a');r(bx+o+1,by-7,1,6,'#59bb48');r(bx+o+2,by-5,1,4,'#2a7a2a');r(bx+o+1,by-7,1,1,'#8fdc70')}break;
@@ -1162,9 +1568,41 @@ function paintTile(x,t,v,f){
  case '7':floor();r(1,3,14,13,'#3a3a46');r(2,4,12,11,'#6a6a78');r(3,5,4,4,'#2a2a32');r(9,5,4,4,'#2a2a32');r(4,6,2,2,'#ff6a2a');r(10,6,2,2,'#ff6a2a');r(4,1,6,4,'#8a8a98');r(3,2,8,1,'#5a5a66');r(3,11,10,2,'#2a2a32');break;
  case '8':r(0,0,16,16,'#e8dcc0');r(0,12,16,4,'#8a6a42');r(1,1,14,11,'#5a3a22');r(2,2,12,9,'#f2e6c0');r(3,4,5,3,'#5cb04a');r(9,3,3,4,'#ecd08a');r(4,8,4,2,'#3a8fd8');r(10,8,3,2,'#eef4fa');r(6,5,1,1,'#e84a3a');break;
  case '9':floor();r(5,9,6,6,'#b85a3a');r(4,9,8,2,'#d06a40');el(8,6,5,4.5,'#3f9a3a');el(6,5,2.5,2,'#5cc46a');el(10,4,2,2,'#5cc46a');break;
+ /* --- wulkan --- */
+ case 'a':ash();break;
+ case 'm':ash();for(const by of [8,16])for(let bx=0;bx<16;bx+=4){const o=by===8?0:2;r(bx+o,by-6,1,5,'#8a3a2a');r(bx+o+1,by-7,1,6,'#d0602a');r(bx+o+2,by-5,1,4,'#8a3a2a');r(bx+o+1,by-7,1,1,'#ffb04a')}break;
+ case 'ą':ash();el(8,10.5,7.4,5.4,'#2a1e1e');el(8,9.5,6.4,4.6,'#4a3434');for(let i=0;i<5;i++)r(3+R()*10|0,6+R()*6|0,1,1,'#ff7a3a');break;
+ case 'ć':ash();poly([[2,15],[4,6],[9,2],[14,7],[15,15]],'#1d1b2e');poly([[4,13],[5,7],[9,4],[11,8]],'#3a3452');r(8,5,2,1,'#7a6aa8');break;
+ case 'ń':{ash();el(8,9,7,5.5,'#7a2a1a');el(8,9,6,4.6,'#ff6a1f');el(6,8,2.4,1.4,'#ffb03a');const b=(v+f)%3;el(5+b*3,10,1.2,1,'#ffe07a');break}
+ case 'ł':{r(0,0,16,16,'#e2521c');const o=f*3;for(const wy of [3,8,13])for(let i=0;i<16;i+=7){const xx=(i+o+wy*2)%16;r(xx,wy,4,1,'#ffae3a');r(xx+1,wy-1,2,1,'#ffe07a')}for(let i=0;i<3;i++)r(R()*15|0,R()*15|0,2,1,'#8a2a14');break}
+ case 'F':r(0,0,16,16,'#2a2228');poly([[0,16],[0,7],[4,3],[8,6],[12,1],[16,5],[16,16]],'#463a42');poly([[2,16],[3,10],[7,8],[8,16]],'#5a4c56');sL0(x,[[5,12],[7,14],[6,16]],'#c8401a');if(v===2)sL0(x,[[12,8],[11,12],[13,15]],'#ff6a1f');break;
+ case 'ś':ash();r(7,9,2,7,'#3a2a22');r(2,2,12,8,'#3a2a22');r(3,3,10,6,'#a87a4a');r(4,4,7,1,'#6a4a2a');r(4,6,8,1,'#6a4a2a');break;
+ /* --- jaskinie --- */
+ case 't':cave();break;
+ case 'ż':cave();for(const by of [8,16])for(let bx=0;bx<16;bx+=4){const o=by===8?0:2;r(bx+o,by-6,1,5,'#1e6a6a');r(bx+o+1,by-7,1,6,'#4ad0c0');r(bx+o+2,by-5,1,4,'#1e6a6a');r(bx+o+1,by-7,1,1,'#bffff4')}break;
+ case 'ę':cave();el(8,10.5,7.4,5.4,'#1e3a3a');el(8,9.5,6.4,4.6,'#2e5a54');for(let i=0;i<5;i++)r(3+R()*10|0,6+R()*6|0,1,1,'#7af0e0');break;
+ case 'ó':cave();poly([[3,15],[5,6],[7,15]],'#3a8ad8');poly([[6,15],[9,1],[12.5,15]],'#6ac8ff');poly([[9,2],[10.5,9],[9,14]],'#d8f4ff');poly([[11,15],[13,8],[15,15]],'#4aa8f0');break;
+ case 'o':cave();el(8,14.5,7,1.6,'rgba(0,0,0,.3)');el(8,9,7.4,6.4,'#5a5266');el(7.4,8,6.4,5.4,'#8a8296');el(5.5,5.5,2.4,1.6,'#b4aec0');sL0(x,[[9,5],[10,9],[8,12]],'#4a4256');break;
+ case 'M':r(0,0,16,16,'#1a1628');poly([[0,16],[0,6],[5,2],[9,5],[13,1],[16,4],[16,16]],'#2e2a44');poly([[2,16],[3,9],[7,7],[8,16]],'#3e3a58');poly([[10,16],[11,8],[14,7],[15,16]],'#28243c');if(v===3){poly([[12,6],[13.5,2],[15,6]],'#6ac8ff')}break;
+ case 'Ś':cave();r(7,9,2,7,'#3a2a22');r(2,2,12,8,'#3a2a22');r(3,3,10,6,'#a88a5a');r(4,4,7,1,'#6a5a3a');r(4,6,8,1,'#6a5a3a');break;
+ /* --- wyspy --- */
+ case 'Ć':r(0,0,16,16,'#1a4a34');el(8,7.5,7.6,7.4,'#226a40');el(7,6,5.6,5,'#2f8a4a');poly([[8,3],[1,6],[4,2]],'#4ab060');poly([[8,3],[15,6],[12,2]],'#4ab060');r(7,12,2,4,'#7a5a2a');if(v===3){r(4,10,2,2,'#7a4a1a');r(10,9,2,2,'#7a4a1a')}break;
+ case 'Ż':sand();for(const by of [8,16])for(let bx=0;bx<16;bx+=4){const o=by===8?0:2;r(bx+o,by-6,1,5,'#4a8a3a');r(bx+o+1,by-7,1,6,'#8ac85a');r(bx+o+2,by-5,1,4,'#4a8a3a');r(bx+o+1,by-7,1,1,'#c8f08a')}break;
+ case 'Ą':sand();el(7,11,5.5,3.6,'#6a6a7a');el(6.5,10,4.4,2.8,'#9a9aaa');poly([[11,13],[13,9],[15,13]],'#ff9ab0');r(12,11,2,1,'#ffd0dc');break;
+ /* --- gwiezdne ruiny --- */
+ case 'Ń':{r(0,0,16,16,'#141640');for(let i=0;i<3;i++)r(R()*16|0,R()*16|0,1,1,R()<.5?'#ffffff':'#9ab0ff');if(v===2&&f)r(R()*15|0,R()*15|0,1,1,'#ffe08a');break}
+ case 'Ó':cloud();break;
+ case 'Ł':cloud();for(let i=0;i<3;i++){const a=2+R()*11|0,b=2+R()*11|0,col=R()<.5?'#ffd84a':'#8ac8ff';r(a,b-1,1,3,col);r(a-1,b,3,1,col)}for(let i=0;i<6;i++){const a=R()*15|0,b=9+R()*6|0;r(a,b,1,3,'#c8b8f0')}break;
+ case 'Ź':cloud();el(8,10.5,7.4,5,'#c8c0e8');el(8,9.5,6.6,4.6,'#ffffff');el(5,8,3,2,'#ffffff');el(11,8,3,2.2,'#f4f0ff');break;
+ case 'Ę':cloud();r(2,1,12,15,'#9a8a6a');r(3,1,10,15,'#f4ead0');r(3,1,10,2,'#ffffff');r(3,13,10,3,'#d8c8a0');r(5,3,1,10,'#e0d4b0');r(9,3,1,10,'#e0d4b0');r(7,6,2,2,'#ffd84a');break;
+ case 'ź':{r(0,0,16,16,'#141640');r(0,0,16,2,'#d8d0f0');r(0,2,16,1,'#8a84b8');for(let i=0;i<3;i++)r(R()*16|0,4+R()*12|0,1,1,(i+f)%2?'#ffffff':'#9ab0ff');break}
+ case '¤':cloud();r(7,9,2,7,'#8a7a5a');r(2,2,12,8,'#8a7a5a');r(3,3,10,6,'#f4e6c0');r(4,4,7,1,'#c8a86a');r(4,6,8,1,'#c8a86a');break;
+ /* --- jagodowy krzak (na każdym podłożu) --- */
+ case 'ß':case 'ş':{paintTile(x,BERRY_GROUND,v,0);el(8,10.5,7.2,5.2,'#1f5a26');el(8,9.5,6.2,4.6,'#2f7d34');el(5,7,2.4,1.6,'#4aa548');
+  if(t==='ß')for(const [a,b,col] of [[5,9,BERRY_COL[0]],[10,8,BERRY_COL[1]],[8,12,BERRY_COL[0]],[12,11,BERRY_COL[2]],[4,12,BERRY_COL[1]]]){el(a,b,1.4,1.4,col);r(a-1|0,b-1|0,1,1,'#ffffff')}break}
  }
 }
-const PASS='.,=f#cPyOVlneu0d';
+const PASS='.,=f#cPyOVlneu0damtżŻÓŁ';
 
 /* ---------- MAPY ---------- */
 const MAPS={
@@ -1344,10 +1782,146 @@ function buildStation(md){
  md.map=rows.map(r=>r.split(''));md.var=md.map.map((row,y)=>row.map((_,x)=>Math.floor(hash2(x,y)*4)));md.E=md.ents.map(e=>({...e,px:e.x*16,py:e.y*16}))}
 Object.assign(MAPS.jungle,{unlock:0,ground:'.',bth:'jungle',bthBoss:'crater',homeName:'Stacji Strażników',healLine:'Ola: Ojej, ale was poturbowało! Odpocznijcie chwilę... Już wszystko w porządku.',door:'Drzwi Stacji Strażników.'});
 Object.assign(MAPS.desert,{unlock:4,ground:'P',bth:'desert',bthBoss:'ruins',homeName:'obozu Profesora Jarka',healLine:'Jarek: Ojej, pustynia daje w kość! Odpocznijcie w cieniu namiotu... Już lepiej.'});
+/* ---------- NOWE KRAINY (mapa nieba z 5 odłamków) ---------- */
+Object.assign(MAPS,{
+ volcano:{n:'Wulkan Żaru',W:48,H:42,edge:'F',enc:'m',bush:'ą',ground:'a',unlock:25,deep:'w gorące skały',allClear:'Na całym wulkanie',home:{x:19,y:31,dir:'down'},start:[5,32],spine:24,
+  bth:'volcano',bthBoss:'caldera',homeName:'kuźni Kowala Bogdana',healLine:'Bogdan: Ho, ho! Ale was przypiekło! Zimna woda ze źródła i już po kłopocie.',door:'Kuźnia Kowala Bogdana. W środku dzwonią młotki i syczy para.',
+  signs:{'6,31':'⬅ Bartek i terenówka\n➡ Kuźnia Kowala Bogdana','26,28':'⬆ RZEKA LAWY ⚠\nWodny Gwiezdniak może ją ostudzić.','22,10':'KRATER WULKANU\nUwaga! Wyczuwalna mroczna energia!'},
+  ents:[
+   {id:'v_bartek',kind:'npc',x:3,y:32,dir:'right',look:'bartek'},
+   {id:'v_jeep',kind:'jeep',x:1,y:32,w:2},
+   {id:'bogdan',kind:'npc',x:21,y:31,dir:'down',look:'bogdan'},
+   {id:'v_ela',kind:'npc',x:10,y:35,dir:'down',look:'ela'},
+   {id:'v_piotrek',kind:'npc',x:33,y:30,dir:'down',look:'piotrek'},
+   {id:'v_inj_a',kind:'injured',x:8,y:37,sp:'tuptus',lvl:30},
+   {id:'v_inj_b',kind:'injured',x:12,y:29,sp:'piorunek',lvl:31},
+   {id:'v_inj_c',kind:'injured',x:40,y:36,sp:'magmak',lvl:31},
+   {id:'v_inj_d',kind:'injured',x:8,y:19,sp:'traszka',lvl:32},
+   {id:'v_inj_e',kind:'injured',x:40,y:19,sp:'lawik',lvl:33},
+   {id:'v_inj_f',kind:'injured',x:36,y:6,sp:'piorunek',lvl:34},
+   {id:'v_w_lawik',kind:'wild',x:34,y:22,sp:'lawik',lvl:34},
+   {id:'v_w_piorunek',kind:'wild',x:12,y:6,sp:'piorunek',lvl:35},
+   {id:'v_boss',kind:'boss',x:24,y:4,sp:'lawogrzbiet',lvl:35},
+  ],build:buildVolcano},
+ caves:{n:'Kryształowe Jaskinie',W:48,H:42,edge:'M',enc:'ż',bush:'ę',ground:'t',unlock:30,deep:'w ciemne korytarze',allClear:'W całych jaskiniach',home:{x:19,y:32,dir:'down'},start:[5,33],spine:24,
+  bth:'caves',bthBoss:'crystalhall',homeName:'obozu Grotołazki Igi',healLine:'Iga: Ojej, ale was poobijało o skały! Ciepła herbata z termosu i już lepiej.',door:'Namiot Grotołazki Igi. Pełno w nim lin, kasków i latarek.',
+  signs:{'6,32':'⬅ Bartek i terenówka\n➡ Obóz Grotołazki Igi','26,28':'⬆ ZAWALONY KORYTARZ\nGłazy rozkruszy Gwiezdniak Ziemi.','22,10':'KRYSZTAŁOWA GROTA\nUwaga! Wyczuwalna mroczna energia!'},
+  ents:[
+   {id:'c_bartek',kind:'npc',x:3,y:33,dir:'right',look:'bartek'},
+   {id:'c_jeep',kind:'jeep',x:1,y:33,w:2},
+   {id:'iga',kind:'npc',x:21,y:32,dir:'down',look:'iga'},
+   {id:'c_mirek',kind:'npc',x:10,y:36,dir:'down',look:'mirek'},
+   {id:'c_basia',kind:'npc',x:33,y:31,dir:'down',look:'basia'},
+   {id:'c_inj_a',kind:'injured',x:8,y:37,sp:'kretus',lvl:34},
+   {id:'c_inj_b',kind:'injured',x:13,y:30,sp:'nietoperek',lvl:35},
+   {id:'c_inj_c',kind:'injured',x:40,y:36,sp:'krysztalek',lvl:35},
+   {id:'c_inj_d',kind:'injured',x:7,y:17,sp:'echownik',lvl:36},
+   {id:'c_inj_e',kind:'injured',x:34,y:19,sp:'nietoperek',lvl:37},
+   {id:'c_inj_f',kind:'injured',x:38,y:5,sp:'krysztalek',lvl:38},
+   {id:'c_w_echownik',kind:'wild',x:40,y:22,sp:'echownik',lvl:37},
+   {id:'c_w_kretus',kind:'wild',x:12,y:6,sp:'kretus',lvl:38},
+   {id:'c_boss',kind:'boss',x:24,y:4,sp:'krysztalozaur',lvl:40},
+  ],build:buildCaves},
+ islands:{n:'Wyspy Burz',W:50,H:42,edge:'Ć',enc:'Ż',bush:'b',ground:'P',unlock:35,deep:'w morskie fale',allClear:'Na wszystkich wyspach',home:{x:14,y:31,dir:'down'},start:[5,33],spine:13,
+  bth:'islands',bthBoss:'stormsea',homeName:'chatki Rybaka Staszka',healLine:'Staszek: Ahoj! Ale was wymoczyło! Ciepła zupa rybna i już jesteście jak nowi.',door:'Chatka Rybaka Staszka. Na ścianach wiszą sieci i stare mapy morskie.',
+  signs:{'6,32':'⬅ Bartek i łódka\n➡ Chatka Rybaka Staszka','22,31':'⬆ WYSPY BURZ\nDalej tylko wpław — z wodnym Gwiezdniakiem!','27,8':'SKAŁA SZTORMU\nUwaga! Wyczuwalna mroczna energia!'},
+  ents:[
+   {id:'i_bartek',kind:'npc',x:3,y:33,dir:'right',look:'bartek'},
+   {id:'i_jeep',kind:'jeep',x:1,y:33,w:2,veh:'boat'},
+   {id:'staszek',kind:'npc',x:16,y:31,dir:'down',look:'staszek'},
+   {id:'i_roch',kind:'npc',x:8,y:35,dir:'down',look:'roch'},
+   {id:'i_mia',kind:'npc',x:19,y:29,dir:'down',look:'mia'},
+   {id:'i_inj_a',kind:'injured',x:5,y:30,sp:'kokosik',lvl:38},
+   {id:'i_inj_b',kind:'injured',x:20,y:35,sp:'mewik',lvl:39},
+   {id:'i_inj_c',kind:'injured',x:10,y:37,sp:'latarnik',lvl:39},
+   {id:'i_inj_d',kind:'injured',x:40,y:33,sp:'elektrusz',lvl:40},
+   {id:'i_inj_e',kind:'injured',x:8,y:17,sp:'kokosik',lvl:41},
+   {id:'i_inj_f',kind:'injured',x:33,y:6,sp:'mewik',lvl:42},
+   {id:'i_w_kokosik',kind:'wild',x:36,y:29,sp:'kokosik',lvl:41},
+   {id:'i_w_latarnik',kind:'wild',x:20,y:18,sp:'latarnik',lvl:42},
+   {id:'i_boss',kind:'boss',x:25,y:4,sp:'burzogon',lvl:44},
+  ],build:buildIslands},
+ sky:{n:'Gwiezdne Ruiny',W:48,H:44,edge:'Ń',enc:'Ł',bush:'Ź',ground:'Ó',unlock:40,deep:'między obłoki',allClear:'W całych Gwiezdnych Ruinach',home:{x:19,y:35,dir:'down'},start:[5,36],spine:24,
+  bth:'sky',bthBoss:'eclipse',homeName:'obserwatorium Astronomki Leny',healLine:'Lena: Spokojnie, spokojnie... Gwiezdna herbata z miodem i już jesteście w pełni sił.',door:'Obserwatorium Astronomki Leny. Przez dach wystaje wielki teleskop.',
+  signs:{'6,35':'⬅ Bartek i balon\n➡ Obserwatorium Astronomki Leny','26,33':'⬆ CHMUROWA PRZEPAŚĆ ⚠\nGwiezdniak Wiatru zbuduje most z obłoków.','22,11':'GWIEZDNA ŚWIĄTYNIA\nUwaga! Wyczuwalna bardzo mroczna energia!'},
+  ents:[
+   {id:'n_bartek',kind:'npc',x:3,y:36,dir:'right',look:'bartek'},
+   {id:'n_jeep',kind:'jeep',x:1,y:36,w:2,veh:'balloon'},
+   {id:'lena',kind:'npc',x:21,y:35,dir:'down',look:'lena'},
+   {id:'n_gwidon',kind:'npc',x:10,y:39,dir:'down',look:'gwidon'},
+   {id:'n_stella',kind:'npc',x:33,y:34,dir:'down',look:'stella'},
+   {id:'n_inj_a',kind:'injured',x:7,y:39,sp:'chmurek',lvl:42},
+   {id:'n_inj_b',kind:'injured',x:13,y:33,sp:'ogoniak',lvl:43},
+   {id:'n_inj_c',kind:'injured',x:40,y:39,sp:'promyk',lvl:43},
+   {id:'n_inj_d',kind:'injured',x:7,y:20,sp:'kometka',lvl:44},
+   {id:'n_inj_e',kind:'injured',x:40,y:24,sp:'chmurek',lvl:45},
+   {id:'n_inj_f',kind:'injured',x:36,y:6,sp:'promyk',lvl:46},
+   {id:'n_w_kometka',kind:'wild',x:34,y:25,sp:'kometka',lvl:46},
+   {id:'n_w_ogoniak',kind:'wild',x:12,y:7,sp:'ogoniak',lvl:47},
+   {id:'n_boss',kind:'boss',x:24,y:5,sp:'zacmion',lvl:50},
+  ],build:buildSky}});
+// pomocnicy (NPC z prezentami i nauczyciele ataków) w starych krainach
+MAPS.jungle.ents.push({id:'j_zuzia',kind:'npc',x:14,y:39,dir:'down',look:'zuzia'},{id:'j_wojtek',kind:'npc',x:31,y:38,dir:'down',look:'wojtek'});
+MAPS.desert.ents.push({id:'d_antek',kind:'npc',x:10,y:33,dir:'down',look:'antek'},{id:'d_nela',kind:'npc',x:30,y:29,dir:'down',look:'nela'});
+MAPS.meadow.ents.push({id:'m_felek',kind:'npc',x:12,y:28,dir:'down',look:'felek'},{id:'m_hala',kind:'npc',x:34,y:24,dir:'down',look:'hala'});
+MAPS.swamp.ents.push({id:'s_marta',kind:'npc',x:10,y:34,dir:'down',look:'marta'},{id:'s_zenek',kind:'npc',x:34,y:31,dir:'down',look:'zenek'});
+MAPS.mountains.ents.push({id:'g_bolek',kind:'npc',x:11,y:38,dir:'down',look:'bolek'},{id:'g_ula',kind:'npc',x:31,y:35,dir:'down',look:'ula'});
+MAPS.jungle.ents.find(e=>e.id==='boss').lvl=10;
+function buildVolcano(md){const m=grid(md.W,md.H,'F');const {set,rect,ell}=tools(m);
+ rect(2,28,45,39,'a');rect(0,31,3,33,'a');                                // południe + wjazd
+ rect(3,17,44,24,'a');                                                    // środek
+ rect(8,3,40,13,'a');ell(24,6,9,4,'a');                                   // krater
+ for(const [cx,cy,rx,ry] of [[10,35,5,2],[30,37,6,1.4],[13,21,5,1.5],[36,20,5,1.6],[14,8,4,1.5],[34,9,5,1.5],[40,30,3,1.5]])ell(cx,cy,rx,ry,'m',['a']);
+ ell(37,36,3,1.5,'~');                                                    // gorące źródło
+ for(let x=0;x<=24;x++)set(x,32,'=');for(let y=17;y<=32;y++)set(24,y,'=');for(let y=7;y<=16;y++)set(24,y,'=');
+ for(let y=25;y<=27;y++)for(let x=0;x<md.W;x++)set(x,y,'ł');             // rzeka lawy (studzi ją woda)
+ for(const [x,y] of [[18,4],[30,4],[17,7],[31,7],[20,2],[28,2]])set(x,y,'ń'); // lawa wokół krateru
+ rect(17,28,21,28,'R');rect(17,29,21,29,'Q');rect(17,30,21,30,'W');set(19,30,'D');   // kuźnia Bogdana
+ for(const [x,y] of [[28,35],[6,22],[37,11]])set(x,y,'ß');
+ for(const k in md.signs){const [x,y]=k.split(',').map(Number);set(x,y,'ś')}
+ finishMap(md,m,{base:'a',open:'am',jag:'F',prot:'=śDWRQłńß~',gates:'ł~',extra:[[5,32,2],[24,24,1],[24,28,1],[24,16,1],[24,4,2],[19,31,1]],seed:5151,deco:q=>q<.025?'ć':q<.045?'ą':null})}
+function buildCaves(md){const m=grid(md.W,md.H,'M');const {set,rect,ell}=tools(m);
+ rect(2,29,45,39,'t');rect(0,32,3,34,'t');                                // południe + wjazd
+ rect(3,15,44,24,'t');                                                    // środek
+ rect(8,3,40,11,'t');ell(24,6,8,3.5,'t');                                 // kryształowa grota
+ for(const [cx,cy,rx,ry] of [[9,36,5,2],[30,37,6,1.4],[14,18,5,1.5],[40,17,4,1.5],[14,7,4,1.5],[34,8,5,1.5],[41,32,3,1.4]])ell(cx,cy,rx,ry,'ż',['t']);
+ ell(34,19,6,3,'~');set(34,19,'t');                                       // podziemne jezioro z wysepką
+ for(let x=0;x<=24;x++)set(x,33,'=');for(let y=15;y<=33;y++)set(24,y,'=');for(let y=7;y<=14;y++)set(24,y,'=');
+ for(let y=25;y<=28;y++)for(let x=23;x<=25;x++)set(x,y,'o');              // zawalony korytarz (głazy kruszy Ziemia)
+ for(const [x,y] of [[17,4],[31,4],[18,8],[30,8],[21,2],[27,2]])set(x,y,'ó');
+ rect(17,29,21,29,'R');rect(17,30,21,30,'Q');rect(17,31,21,31,'W');set(19,31,'D');   // obóz Igi
+ for(const [x,y] of [[29,36],[6,21],[38,9]])set(x,y,'ß');
+ for(const k in md.signs){const [x,y]=k.split(',').map(Number);set(x,y,'Ś')}
+ finishMap(md,m,{base:'t',open:'tż',jag:'M',prot:'=ŚDWRQo~óß',gates:'o~',extra:[[5,33,2],[24,24,1],[24,29,1],[24,14,1],[24,4,2],[19,32,1],[34,19,1]],seed:6262,deco:q=>q<.025?'ó':q<.045?'ę':null})}
+function buildIslands(md){const m=grid(md.W,md.H,'Ć');const {set,rect,ell}=tools(m);
+ rect(2,2,47,39,'~');                                                     // morze
+ ell(13,32,12,7,'P');rect(0,31,4,34,'P');                                 // wyspa główna + przystań
+ ell(38,31,8,6,'P');ell(24,19,9,5,'P');ell(8,17,4,3,'P');ell(25,6,10,4,'P');  // wyspy
+ for(const [cx,cy,rx,ry] of [[9,34,4,1.4],[19,34,3,1.2],[39,30,4,1.5],[24,20,4,1.4],[25,7,4,1.2]])ell(cx,cy,rx,ry,'Ż',['P']);
+ for(let x=0;x<=20;x++)set(x,33,'=');
+ rect(12,28,16,28,'R');rect(12,29,16,29,'Q');rect(12,30,16,30,'W');set(14,30,'D');   // chatka Staszka
+ for(const [x,y] of [[3,29],[23,33],[44,31],[31,31],[17,21],[30,19],[19,5],[31,5]])set(x,y,'L');
+ for(const [x,y] of [[17,37],[41,29],[6,18]])set(x,y,'ß');
+ for(const k in md.signs){const [x,y]=k.split(',').map(Number);set(x,y,'s')}
+ finishMap(md,m,{base:'P',open:'PŻ',jag:'Ć',prot:'=sDWRQLß',gates:'~',extra:[[5,33,2],[14,31,1],[25,4,2],[22,31,1]],seed:7373,deco:q=>q<.02?'Ą':q<.04?'b':null})}
+function buildSky(md){const m=grid(md.W,md.H,'Ń');const {set,rect,ell}=tools(m);
+ rect(2,32,45,41,'Ó');rect(0,35,3,37,'Ó');                                // południowa wyspa obłoków + wjazd
+ rect(3,18,44,27,'Ó');                                                    // środek
+ rect(8,3,40,13,'Ó');ell(24,7,10,4,'Ó');                                  // Gwiezdna Świątynia
+ for(const [cx,cy,rx,ry] of [[9,39,5,1.6],[30,40,6,1.2],[14,21,5,1.5],[38,21,4,1.5],[14,9,4,1.5],[34,10,5,1.5],[41,35,3,1.4]])ell(cx,cy,rx,ry,'Ł',['Ó']);
+ for(let x=0;x<=24;x++)set(x,36,'=');for(let y=18;y<=36;y++)set(24,y,'=');for(let y=8;y<=13;y++)set(24,y,'=');
+ for(let y=28;y<=31;y++)for(let x=0;x<md.W;x++)set(x,y,'ź');             // chmurowa przepaść (most z obłoków buduje Wiatr)
+ for(let y=14;y<=17;y++)for(let x=23;x<=25;x++)set(x,y,'ź');             // druga przepaść pod świątynią
+ for(const [x,y] of [[16,4],[32,4],[16,10],[32,10],[19,2],[29,2]])set(x,y,'Ę');
+ rect(17,32,21,32,'R');rect(17,33,21,33,'Q');rect(17,34,21,34,'W');set(19,34,'D');   // obserwatorium Leny
+ for(const [x,y] of [[29,39],[6,24],[38,8]])set(x,y,'ß');
+ for(const k in md.signs){const [x,y]=k.split(',').map(Number);set(x,y,'¤')}
+ finishMap(md,m,{base:'Ó',open:'ÓŁ',jag:'Ń',prot:'=¤DWRQźĘß',gates:'ź',extra:[[5,36,2],[24,27,1],[24,32,1],[24,13,1],[24,18,1],[24,5,2],[19,35,1]],seed:8484,deco:q=>q<.02?'Ę':q<.045?'Ź':null})}
 const tileAt=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return MD.edge;const t=MAP[y][x];
  if(t==='Z'&&S.defeated.d_boss)return'P';
  if(t==='z'&&S.defeated.g_boss)return'e';
- if((t==='G'||t==='I'||t==='J'||t==='g'||t==='^')&&S.open[CUR+':'+x+','+y])return t==='J'?'j':(t==='g'||t==='^')?'V':MD.ground;
+ if(t==='ß'){const p=S.picked&&S.picked[CUR+':'+x+','+y];return p!=null&&(S.steps||0)-p<150?'ş':t}
+ if((t==='G'||t==='I'||t==='J'||t==='g'||t==='^'||t==='ł'||t==='o'||t==='ź')&&S.open[CUR+':'+x+','+y])return t==='J'?'j':(t==='g'||t==='^')?'V':MD.ground;
  return t};
 const walkable=(x,y)=>{const t=tileAt(x,y);if(PASS.includes(t))return true;const here=tileAt(P.x,P.y);
  if(t==='Z')return !!S.items.goggles;
@@ -1454,14 +2028,14 @@ const SLOTS=3;let SLOT=null;
 const devKey=i=>'gwiezdniaki_slot_'+(i+1);                       // stare zapisy urządzenia (sprzed kont) i tryb testowy ?baza=wylacz
 const slotKey=i=>SES?`gwiezdniaki_${SES.uid}_slot_${i+1}`:devKey(i); // zapisy konta (devKey tylko w trybie testowym ?baza=wylacz)
 let S=freshState();
-function freshState(){return{name:'',gender:'boy',party:[],box:[],items:{lantern:0,herb:0,shard:0,goggles:0,rod:0,fish:0,cooked:0},quest:0,rescued:{},revealed:{},defeated:{},tomekMoved:0,seen:{},caught:{},hints:{},open:{},skills:0,warm:0,map:'jungle',pos:{x:19,y:35,dir:'down'},time:0}}
+function freshState(){return{name:'',gender:'boy',party:[],box:[],items:{lantern:0,herb:0,shard:0,goggles:0,rod:0,fish:0,cooked:0,jr:0,jb:0,jz:0,potion:0,tonic:0,elixir:0,kettle:0},quest:0,rescued:{},revealed:{},defeated:{},tomekMoved:0,seen:{},caught:{},hints:{},open:{},skills:0,warm:0,map:'jungle',pos:{x:19,y:35,dir:'down'},time:0,tr:{xp:0,q:0},picked:{},gifts:{},steps:0}}
 const state={mode:'title'};let busy=false;let T=0;
 const G=(m,f)=>S.gender==='girl'?f:m;
-function save(){if(SLOT==null||!S.name)return;S.map=CUR;S.pos={x:P.x,y:P.y,dir:P.dir};S.upd=Date.now();try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){}if(SES)cloudQueue(SLOT)}
+function save(){if(SLOT==null||!S.name)return;if(S.tr&&S.quest>S.tr.q){const n=S.quest-S.tr.q;S.tr.q=S.quest;trGain(30*n)}S.map=CUR;S.pos={x:P.x,y:P.y,dir:P.dir};S.upd=Date.now();try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){}if(SES)cloudQueue(SLOT)}
 function peekSlot(i){try{const d=JSON.parse(localStorage.getItem(slotKey(i)));return d&&d.name?d:null}catch(e){return null}}
-function load(i){const d=peekSlot(i);if(!d)return false;const f=freshState(),fi=f.items;S=Object.assign(f,d);S.items=Object.assign(fi,d.items||{});if(S.quest===9&&S.skills)S.quest=10;SLOT=i;return true}
+function load(i){const d=peekSlot(i);if(!d)return false;const f=freshState(),fi=f.items;S=Object.assign(f,d);S.items=Object.assign(fi,d.items||{});if(!d.tr)S.tr={xp:(S.quest|0)*100+Object.keys(S.caught||{}).length*10,q:S.quest|0};if(S.quest===9&&S.skills)S.quest=10;SLOT=i;return true}
 (function migrateOldSave(){try{const old=localStorage.getItem('gwiezdniaki_save_v1');if(old&&!localStorage.getItem(devKey(0))){localStorage.setItem(devKey(0),old);localStorage.removeItem('gwiezdniaki_save_v1')}}catch(e){}})();
-const stageLabel=q=>q>=25?'Wszystkie etapy ⭐':q>=21?'Etap 5 · Góry':q>=20?'Etap 4 ukończony ⭐':q>=16?'Etap 4 · Bagno':q>=15?'Etap 3 ukończony ⭐':q>=11?'Etap 3 · Łąka':q>=9?'Etap 2 ukończony ⭐':q>=5?'Etap 2 · Pustynia':q>=4?'Etap 1 ukończony ⭐':'Etap 1 · Dżungla';
+const stageLabel=q=>q>=45?'Wszystkie etapy ⭐':q>=41?'Etap 9 · Ruiny':q>=40?'Etap 8 ukończony ⭐':q>=36?'Etap 8 · Wyspy':q>=35?'Etap 7 ukończony ⭐':q>=31?'Etap 7 · Jaskinie':q>=30?'Etap 6 ukończony ⭐':q>=26?'Etap 6 · Wulkan':q>=25?'Etap 5 ukończony ⭐':q>=21?'Etap 5 · Góry':q>=20?'Etap 4 ukończony ⭐':q>=16?'Etap 4 · Bagno':q>=15?'Etap 3 ukończony ⭐':q>=11?'Etap 3 · Łąka':q>=9?'Etap 2 ukończony ⭐':q>=5?'Etap 2 · Pustynia':q>=4?'Etap 1 ukończony ⭐':'Etap 1 · Dżungla';
 const fmtTime=s=>{s=Math.floor(s||0);return Math.floor(s/3600)+' h '+String(Math.floor(s/60)%60).padStart(2,'0')+' min'};
 const rescuedCount=(id=CUR)=>MAPS[id].ents.filter(e=>e.kind==='injured'&&S.rescued[e.id]).length;
 const injuredTotal=(id=CUR)=>MAPS[id].ents.filter(e=>e.kind==='injured').length;
@@ -1469,7 +2043,8 @@ const injuredTotal=(id=CUR)=>MAPS[id].ents.filter(e=>e.kind==='injured').length;
 /* ---------- STWORZENIA: statystyki ---------- */
 const TRAITS=[{k:'hp',n:'Zdrowie',i:'❤️',d:'Więcej punktów zdrowia (+3 PZ za każdy punkt).'},{k:'atk',n:'Atak',i:'⚔️',d:'Silniejsze ataki — zadaje więcej obrażeń.'},{k:'def',n:'Obrona',i:'🛡️',d:'Mniej obrażeń od ataków przeciwnika.'},{k:'spd',n:'Szybkość',i:'💨',d:'Atakuje przed przeciwnikiem i łatwiej ucieka.'},{k:'sen',n:'Zmysł',i:'🔍',d:'Większy zasięg Szukania rannych Gwiezdniaków i więcej trafień krytycznych.'}];
 const expFor=L=>Math.floor(.8*L*L*L);
-function stat(m,k){const b=SPECIES[m.sp].base[k];if(k==='hp')return Math.floor((Math.floor(b*2*m.lvl/100)+m.lvl+10+m.bon.hp*3)*(m.hpMul||1));return Math.floor(b*2*m.lvl/100)+5+m.bon[k]}
+function stat(m,k){const b=SPECIES[m.sp].base[k],bm=m.pure||m.hpMul;   // boss (w walce i po dołączeniu do drużyny) jest tak samo silny
+ if(k==='hp')return Math.floor((Math.floor(b*2*m.lvl/100)+m.lvl+10+m.bon.hp*3)*(bm?1.4:1));return Math.floor((Math.floor(b*2*m.lvl/100)+5+m.bon[k])*(bm?1.12:1))}
 const maxHp=m=>stat(m,'hp');
 const nm=m=>SPECIES[m.sp].n;
 function makeMon(sp,lvl,o={}){const m={uid:Math.random().toString(36).slice(2,9),sp,lvl,exp:expFor(lvl),pts:0,bon:{hp:0,atk:0,def:0,spd:0,sen:0},moves:[],hp:1};
@@ -1478,7 +2053,7 @@ function makeMon(sp,lvl,o={}){const m={uid:Math.random().toString(36).slice(2,9)
  m.moves=ids.slice(-4).map(id=>({id,pp:MOVES[id].pp}));m.hp=maxHp(m);return m}
 function healMon(m){m.hp=maxHp(m);m.moves.forEach(x=>x.pp=MOVES[x.id].pp)}
 function healAll(){S.party.forEach(healMon)}
-function addMon(m){delete m.hpMul;S.caught[m.sp]=1;S.seen[m.sp]=1;if(m.hp<=0)m.hp=1;if(S.party.length<6){S.party.push(m);return'party'}healMon(m);S.box.push(m);return'box'}
+function addMon(m){delete m.hpMul;S.caught[m.sp]=1;S.seen[m.sp]=1;if(m.hp<=0)m.hp=1;if(S.party.length<partyMax()){S.party.push(m);return'party'}healMon(m);S.box.push(m);return'box'}
 const searchRange=m=>3+Math.floor(stat(m,'sen')/3);
 const hpCol=p=>p>.5?'#3ccf5a':p>.2?'#f0c030':'#e84a3a';
 
@@ -1584,7 +2159,7 @@ function tryMove(d){const nx=P.x+DIRS[d][0],ny=P.y+DIRS[d][1];
  if(t==='D'&&CUR==='jungle'){P.was=false;held=[];runScript(()=>goStation(true));return}
  if(t==='Z'&&!S.items.goggles){P.was=false;held=[];if(T-lastBump>900){lastBump=T;runScript(()=>say('Burza piaskowa! Piasek sypie w oczy i nic nie widać... Bez gogli piaskowych nie da się tędy przejść.'))}return}
  if(t==='z'&&!walkable(nx,ny)){P.was=false;held=[];if(T-lastBump>900){lastBump=T;runScript(coldMsg)}return}
- if(!walkable(nx,ny)){P.was=false;if(T-lastBump>350){sfx('bump');if('GIJ'.includes(t)&&T-lastBump>2500)toast('👀 Naciśnij Spację, żeby się przyjrzeć');lastBump=T}return}
+ if(!walkable(nx,ny)){P.was=false;if(T-lastBump>350){sfx('bump');if('GIJłoźß'.includes(t)&&T-lastBump>2500)toast('👀 Naciśnij Spację, żeby się przyjrzeć');lastBump=T}return}
  if(CUR==='jungle'&&!S.party.length&&ny<31){P.was=false;runScript(async()=>{await say(`Ola: Hej, ${S.name}! Nie idź ${G('sam','sama')} do dżungli! Najpierw porozmawiaj ze mną — jestem tuż obok Stacji.`)});return}
  Object.assign(P,{fx:P.x,fy:P.y,tx:nx,ty:ny,mt:0,moving:true,dur:runHeld?110:190});P.step++;
  if(S.party.length&&(FOL.x!==P.x||FOL.y!==P.y)){const dx=P.x-FOL.x,dy=P.y-FOL.y;FOL.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');Object.assign(FOL,{fx:FOL.x,fy:FOL.y,tx:P.x,ty:P.y,moving:true})}
@@ -1592,7 +2167,7 @@ function tryMove(d){const nx=P.x+DIRS[d][0],ny=P.y+DIRS[d][1];
 function bump(e){if(e.kind==='wild'||e.kind==='boss'){runScript(()=>fightVisible(e));return}
  if(e.kind==='injured'&&!S.revealed[e.id]){if(T-lastBump>1200){lastBump=T;runScript(()=>say('W krzakach coś szeleści... Ktoś tam jest? Spróbuj poszukać — naciśnij [F]!'))}return}
  if(T-lastBump>350){sfx('bump');lastBump=T}}
-function onStep(){P.encSteps++;const t=tileAt(P.x,P.y);
+function onStep(){P.encSteps++;S.steps=(S.steps||0)+1;const t=tileAt(P.x,P.y);
  if(CUR==='station'&&t==='d'){held=[];runScript(()=>goStation(false));return true}
  if(t==='z'&&S.warm>0)S.warm--;
  if(SWIM.includes(t)){if(!P.swim){P.swim=1;const m=swimmer();if(m)toast(`🌊 ${nm(m)} niesie cię przez wodę!`)}
@@ -1605,10 +2180,11 @@ function worldPress(b){
  if(b==='a'){if(P.moving)return;const [dx,dy]=DIRS[P.dir],x=P.x+dx,y=P.y+dy;const e=entAt(x,y);
   if(e){runScript(()=>interactEnt(e));return}
   const t=tileAt(x,y);
-  if('Ss§¶'.includes(t)){runScript(()=>say(SIGNS[x+','+y]||'...'));return}
+  if('Ss§¶śŚ¤'.includes(t)){runScript(()=>say(SIGNS[x+','+y]||'...'));return}
   if(t==='D'){if(CUR==='jungle')runScript(()=>goStation(true));else runScript(()=>say(MD.door||'Zamknięte drzwi.'));return}
   if(CUR==='station'&&'123456789|+'.includes(t)){runScript(()=>stationObj(t));return}
-  if('GIJ'.includes(t)){runScript(()=>fieldUse(x,y,t));return}
+  if('GIJłoź'.includes(t)){runScript(()=>fieldUse(x,y,t));return}
+  if(t==='ß'||t==='ş'){runScript(()=>pickBerries(x,y));return}
   if(SWIM.includes(t)){runScript(()=>waterPress(x,y));return}
   const MSG={C:'Fioletowy kryształ... Bije od niego dziwne, zimne światło. Lepiej go nie dotykać.',H:'Fioletowy kryształ... Bije od niego dziwne, zimne światło. Lepiej go nie dotykać.',
    X:'Kaktus! Lepiej go nie dotykać — kłuje!',N:'Namiot Profesora Jarka. W środku pełno map, lup i skamieniałości.',
@@ -1616,7 +2192,10 @@ function worldPress(b){
    Z:'Burza piaskowa! Piasek wiruje tak gęsto, że nic nie widać.',i:'Ul pełen pszczół. Bzzz... Lepiej ich nie denerwować!',
    q:'Głębokie, bulgoczące błoto. Lepiej tam nie wchodzić!',g:'Głębokie, bulgoczące błoto. Gdyby tak wyrósł tu most...',
    x:'Głęboka przepaść! Aż kręci się w głowie.','^':'Głęboka przepaść. Gdyby tak przerzucić tu most...',j:'Ogromne pnącze. To ono trzyma most!',
-   z:'Zamieć! Śnieg wiruje tak gęsto, że nic nie widać. Brrr!',E:'Ośnieżona sosna. Pachnie żywicą.',A:'Stroma skała pokryta śniegiem.',v:'Stare, omszałe drzewo. Z gałęzi zwisają pnącza.'};
+   z:'Zamieć! Śnieg wiruje tak gęsto, że nic nie widać. Brrr!',E:'Ośnieżona sosna. Pachnie żywicą.',A:'Stroma skała pokryta śniegiem.',v:'Stare, omszałe drzewo. Z gałęzi zwisają pnącza.',
+   F:'Gorąca, czarna skała wulkanu. Aż parzy!','ń':'Bulgocząca lawa! Lepiej się nie zbliżać.','ć':'Wielki kamień z zastygłej lawy.','ą':'Spalony krzak. Pachnie dymem.',
+   M:'Ściana jaskini. Gdzieniegdzie błyszczą kryształki.','ó':'Świecący kryształ! Jest zimny i gładki jak lód.','ę':'Kępka jaskiniowego mchu. Świeci w ciemności.',
+   'Ć':'Gęsta tropikalna dżungla.','Ą':'Kamień z różową muszelką.','Ń':'Gwiezdna otchłań... W dole widać tylko gwiazdy!','Ę':'Stara kolumna Strażników Gwiazd. Wyryto na niej gwiazdozbiory.','Ź':'Puszysta chmurka. Miękka jak wata!'};
   if(MSG[t])runScript(()=>say(MSG[t]));
   return}
  if(b==='search'){if(!P.moving)runScript(search);return}
@@ -1624,7 +2203,7 @@ function worldPress(b){
 async function interactEnt(e){
  if(e.kind==='jeep'){await talkBartek();return}
  if(e.kind==='npc'){const d0=e.dir;e.dir=OPP[P.dir];
-  if(e.id==='ola')await talkOla();else if(e.id==='tomek')await talkTomek(e);else if(e.id==='jarek')await talkJarek();else if(e.id==='ewa')await talkEwa();else if(KEEPERS[e.id])await talkKeeper(e.id);else await talkBartek();
+  if(e.id==='ola')await talkOla();else if(e.id==='tomek')await talkTomek(e);else if(e.id==='jarek')await talkJarek();else if(e.id==='ewa')await talkEwa();else if(KEEPERS[e.id])await talkKeeper(e.id);else if(HELPERS[e.id])await talkHelper(e.id);else await talkBartek();
   if(e.id!=='tomek')e.dir=d0;return}
  if(e.kind==='injured'){if(!S.revealed[e.id])await say('W krzakach coś szeleści... Ktoś tam jest? Spróbuj poszukać — naciśnij [F]!');else await rescue(e);return}
  await fightVisible(e)}
@@ -1656,7 +2235,7 @@ async function rescue(e){const sp=SPECIES[e.sp];
  await say(`${sp.n} odzyskuje siły! Patrzy na ciebie z wdzięcznością...`);
  const m=makeMon(e.sp,e.lvl);const where=addMon(m);sfx('catch');
  await say(where==='party'?`${sp.n} dołącza do twojej drużyny!`:`Twoja drużyna jest pełna, więc ${sp.n} zamieszka w Rezerwacie przy Stacji.`);
- const lead=S.party.find(x=>x.hp>0&&x!==m);if(lead)await giveExp(lead,8*e.lvl);
+ const lead=S.party.find(x=>x.hp>0&&x!==m);if(lead)await giveExp(lead,Math.floor(8*e.lvl*expBonus()));trGain(15);
  if(CUR==='jungle'&&S.quest===1&&rescuedCount('jungle')>=3){S.quest=2;toast('✔ Zadanie wykonane! Idź do Strażnika Tomka przy moście.');await say(`Brawo! ${G('Uratowałeś','Uratowałaś')} już 3 Gwiezdniaki! Strażnik Tomek przy moście na północy na pewno cię teraz przepuści.`)}
  if(CUR==='desert'&&S.quest===6&&rescuedCount('desert')===3){toast('✔ Zadanie wykonane! Wróć do Profesora Jarka.');await say(`Brawo! ${G('Uratowałeś','Uratowałaś')} już 3 Gwiezdniaki na pustyni! Wróć do Profesora Jarka — obiecał ci gogle piaskowe.`)}
  {const K=Object.values(KEEPERS).find(k=>k.map===CUR);if(K&&S.quest===K.q0+1&&rescuedCount(CUR)===3){toast(`✔ Zadanie wykonane! Wróć do: ${K.who}`);await say(`Brawo! ${G('Uratowałeś','Uratowałaś')} już 3 Gwiezdniaki! Wróć do ${K.gen}.`)}}
@@ -1677,6 +2256,9 @@ async function talkOla(){
    const s=SPECIES[STARTERS[i]];const a=await ask(`Wybierasz Gwiezdniaka ${s.n}? (${EL[s.el].i} ${EL[s.el].n})`,['Tak!','Jeszcze pomyślę']);if(a===0)pick=STARTERS[i];}
   const m=makeMon(pick,5);addMon(m);sfx('catch');
   await say(`Ola: Świetny wybór! ${nm(m)} już cię lubi!`);
+  S.starter=pick;{const ss=starterSplit(),a1=SPECIES[ss.south].n,a2=SPECIES[ss.north].n;
+   await say(`Ola: Ojej! ${a1} i ${a2} przestraszyły się hałasu i uciekły do dżungli!`);
+   await say(`Ola: ${a1} chowa się chyba w wysokiej trawie niedaleko Stacji, a ${a2} pobiegł aż za rzekę, na północ. Może je jeszcze spotkasz — i zaprosisz Lampionem do drużyny!`)}
   S.items.lantern=5;S.items.herb=5;
   await say('Otrzymujesz: 5 × Lampion Gwiezdny i 5 × Zioła lecznicze!');
   await say('Ola: Lampionem możesz zaprosić Gwiezdniaka do drużyny podczas walki. Im słabszy i spokojniejszy przeciwnik, tym łatwiej!');
@@ -1716,7 +2298,7 @@ async function talkBartek(){
  if(CUR==='jungle'&&S.quest<4){await say('Bartek: Cześć! Jestem Bartek, pilot terenówki Strażników.');await say('Bartek: Ta droga prowadzi na Pustynię Słońca. Ale teraz nikogo tam nie wożę — najpierw pomóż Oli tutaj, w dżungli!');return}
  if(S.quest===9&&!S.skills)await say('Bartek: Słyszałem, że Strażniczka Ewa ma dla ciebie szkolenie. Zajrzyj do Stacji Strażników, zanim ruszymy dalej!');
  const opts=DEST.filter(d=>d.id!==CUR&&S.quest>=MAPS[d.id].unlock);
- const i=await ask(`Bartek: ${G('Gotowy','Gotowa')} do drogi? Dokąd jedziemy?`,[...opts.map(d=>`🚙 ${ICON[d.id]} ${MAPS[d.id].n}`),'Zostaję tutaj']);
+ const i=await ask(`Bartek: ${G('Gotowy','Gotowa')} do drogi? Dokąd jedziemy?`,[...opts.map(d=>`${VEH[d.id]||'🚙'} ${ICON[d.id]} ${MAPS[d.id].n}`),'Zostaję tutaj']);
  if(i<0||i>=opts.length)return;const d=opts[i];hideDlg();await travel(d.id,...d.at);
  const a=ARRIVE[d.id];
  if(a&&S.quest===a[0]){S.quest=a[1];for(const l of a[2])await say(l);toast(a[3])}
@@ -1765,11 +2347,11 @@ async function talkTomek(e){
  await say('Tomek: Przepuszczam cię. Krater Meteoru jest na samej północy. Powodzenia!');
  hideDlg();await tween(e,{px:26*16},300);e.x=26;e.dir='left';S.tomekMoved=1;toast('Nowe zadanie: Zbadaj Krater Meteoru');save()}
 async function reserve(who='Ola'){
- if(!S.box.length){await say(`${who}: Rezerwat jest pusty. Trafiają tu Gwiezdniaki, gdy twoja drużyna jest pełna (6).`);return}
+ if(!S.box.length){await say(`${who}: Rezerwat jest pusty. Trafiają tu Gwiezdniaki, gdy twoja drużyna jest pełna (${partyMax()}).`);return}
  setDlg(`${who}: Kogo zabierasz z Rezerwatu?`);
  const i=await choose(S.box.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2});if(i<0)return;
  const m=S.box[i];
- if(S.party.length<6){S.box.splice(i,1);S.party.push(m);await say(`${nm(m)} dołącza do drużyny!`);save();return}
+ if(S.party.length<partyMax()){S.box.splice(i,1);S.party.push(m);await say(`${nm(m)} dołącza do drużyny!`);save();return}
  setDlg(`Kogo zamienić na: ${nm(m)}?`);
  const j=await choose(S.party.map(x=>({label:partyRow(x)})),{cls:'menuList',cols:2});if(j<0)return;
  const out=S.party[j];healMon(out);S.party[j]=m;S.box[i]=out;await say(`${nm(m)} dołącza do drużyny, a ${nm(out)} odpoczywa w Rezerwacie.`);save()}
@@ -1789,6 +2371,7 @@ async function talkEwa(){
   await say('Ewa: 🔥 Ognisty Gwiezdniak wypali ciernisty gąszcz i roztopi blok lodu. Stań przed przeszkodą i naciśnij Spację.');
   await say('Ewa: 💧 Wodny Gwiezdniak przeniesie cię przez wodę na swoim grzbiecie. Po prostu wejdź do jeziora!');
   await say('Ewa: 🌿 Gwiezdniak Natury sprawi, że z kiełka pnącza wyrośnie mocny most.');
+  await say('Ewa: W dalekich krainach przydadzą się też inne moce: 💧 Woda studzi lawę, 🪨 Ziemia kruszy głazy, a 🌪️ Wiatr buduje mosty z obłoków.');
   S.skills=1;sfx('lvl');toast('✔ Nowe umiejętności: Moce w terenie!');
   await say('Ewa: I jeszcze to — moja stara wędka! Stań przodem do wody i naciśnij Spację. Gdy spławik zanurkuje, szybko naciśnij Spację jeszcze raz!');
   S.items.rod=1;S.items.fish=(S.items.fish||0)+3;sfx('ok');await say('Otrzymujesz: 🎣 Wędkę i 3 × Ryba!');
@@ -1796,21 +2379,21 @@ async function talkEwa(){
   if(S.quest===9){S.quest=10;toast('Nowe zadanie: Jedź z Bartkiem na Łąkę Kwiatów');await say('Ewa: A teraz w drogę! Bartek zawiezie cię na Łąkę Kwiatów. Pszczelarka Róża bardzo potrzebuje pomocy.')}
   save();return}
  const c=await ask(`Ewa: Hej, ${S.name}! W czym pomóc?`,['Moce w terenie','Ryby i gotowanie','Do zobaczenia']);
- if(c===0)await say('Ewa: 🔥 Ogień wypala gąszcz i topi lód. 💧 Woda nosi cię po jeziorach. 🌿 Natura wyhoduje most z kiełka. Stań przed przeszkodą i naciśnij Spację!');
+ if(c===0)await say('Ewa: 🔥 Ogień wypala gąszcz i topi lód. 💧 Woda nosi cię po jeziorach. 🌿 Natura wyhoduje most z kiełka. 💧 Woda studzi też lawę, 🪨 Ziemia kruszy głazy, a 🌪️ Wiatr buduje mosty z obłoków. Stań przed przeszkodą i naciśnij Spację!');
  else if(c===1)await say('Ewa: Łów ryby wędką (Spacja przy wodzie). W Plecaku nakarm nimi ognistego Gwiezdniaka albo je upiecz. Kuchenka tu, w Stacji, też piecze ryby!')}
 function typeChart(){return Object.keys(STRONG).map(k=>`<div class="qrow">${EL[k].i} <b>${EL[k].n}</b> — silny na: ${STRONG[k].map(x=>EL[x].i+' '+EL[x].n).join(', ')}</div>`).join('')}
 const BOSS_ID={jungle:'boss',desert:'d_boss',meadow:'m_boss',swamp:'s_boss',mountains:'g_boss'};
 const OUT_MAPS=['jungle','desert','meadow','swamp','mountains'];
 const ICON={jungle:'🌴',desert:'🏜️',meadow:'🌼',swamp:'🐸',mountains:'🏔️'};
 function mapBoard(){const rows=OUT_MAPS.map(id=>{const M=MAPS[id];return S.quest>=M.unlock?`<div class="qrow">${ICON[id]} <b>${M.n}</b> — uratowane: ${rescuedCount(id)} / ${injuredTotal(id)}${S.defeated[BOSS_ID[id]]?' · odłamek ✔':''}</div>`:`<div class="qrow" style="color:#9a9a9a">🔒 ${M.n} — jeszcze nie ${G('odkryłeś','odkryłaś')} tego miejsca</div>`}).join('');
- return showPanel(`<h2>🗺️ Mapa Strażników</h2>${rows}<p class="small">Mroczne Odłamki: ${S.items.shard||0} / 5 · Gwiezdnik: ${DEX_ORDER.filter(k=>S.caught[k]).length} / ${DEX_ORDER.length} ⭐</p>`)}
+ return showPanel(`<h2>🗺️ Mapa Strażników</h2>${rows}<p class="small">Mroczne Odłamki: ${S.items.shard||0} / 9 · Gwiezdnik: ${DEX_ORDER.filter(k=>S.caught[k]).length} / ${DEX_ORDER.length} ⭐</p>`)}
 async function stationObj(t){
  if(t==='4'||t==='+'){await say('Łóżko Strażników. Ucinasz sobie krótką drzemkę...');hideDlg();await fadeOut(500);healAll();sfx('heal');await wait(400);await fadeIn(500);await say('Wszyscy wypoczęci! Twoje Gwiezdniaki są w pełni sił.');save();return}
  if(t==='5'){await say('Komputer Strażników. Stąd możesz zarządzać Rezerwatem.');await reserve('Komputer');return}
  if(t==='2'){const i=await ask('Półka z książkami. Którą przeczytać?',['📕 Żywioły','📗 Ewolucje','📘 Moce w terenie','📙 Ryby i gotowanie','Zamknij']);hideDlg();
   if(i===0)await showPanel(`<h2>📕 Księga Żywiołów</h2>${typeChart()}<p class="small">Atak super skuteczny zadaje 2× więcej obrażeń. Zwykłe ataki słabo działają na Duchy.</p>`);
   else if(i===1)await showPanel('<h2>📗 Ewolucje</h2><p>Każdy Gwiezdniak może ewoluować, gdy osiągnie odpowiedni poziom. Staje się wtedy silniejszy, zmienia wygląd i uczy się nowego, potężnego ataku.</p><p>Poziom ewolucji sprawdzisz w Menu → Drużyna → Szczegóły. Jeśli odłożysz ewolucję („Jeszcze nie”), zrobisz ją później: Menu → Drużyna → Ewoluuj.</p>');
-  else if(i===2)await showPanel('<h2>📘 Moce w terenie</h2><p>🔥 <b>Ogień</b> — wypala ciernisty gąszcz i topi bloki lodu.</p><p>💧 <b>Woda</b> — przenosi cię przez jeziora na grzbiecie. Wystarczy wejść do wody.</p><p>🌿 <b>Natura</b> — z kiełka pnącza wyrasta most nad błotem albo przepaścią.</p><p>Stań przed przeszkodą i naciśnij Spację. Gwiezdniak musi być w drużynie i mieć siły.</p>');
+  else if(i===2)await showPanel('<h2>📘 Moce w terenie</h2><p>🔥 <b>Ogień</b> — wypala ciernisty gąszcz i topi bloki lodu.</p><p>💧 <b>Woda</b> — przenosi cię przez jeziora na grzbiecie. Wystarczy wejść do wody.</p><p>🌿 <b>Natura</b> — z kiełka pnącza wyrasta most nad błotem albo przepaścią.</p><p>💧 Woda studzi też rzekę lawy · 🪨 <b>Ziemia</b> kruszy zawalone głazy · 🌪️ <b>Wiatr</b> buduje most z obłoków.</p><p>Stań przed przeszkodą i naciśnij Spację. Gwiezdniak musi być w drużynie i mieć siły.</p>');
   else if(i===3)await showPanel('<h2>📙 Ryby i gotowanie</h2><p>🎣 Stań przodem do wody i naciśnij Spację. Gdy spławik zanurkuje — szybko Spacja!</p><p>🔥 Nakarm rybą ognistego Gwiezdniaka: wyleczy się i będzie cię grzał w zamieci.</p><p>🍖 Upiecz ryby z ognistym Gwiezdniakiem albo na kuchence w Stacji. Pieczona ryba leczy 60 PZ — dużo więcej niż zioła!</p>');
   return}
  if(t==='7'){if(!S.items.fish){await say(`Kuchenka Strażników. Gdybyś ${G('miał','miała')} ryby, można by je tu upiec!`);return}
@@ -1827,22 +2410,28 @@ const fireMon=()=>S.party.find(m=>m.hp>0&&SPECIES[m.sp].el==='ogien');
 function flood(x,y,ch){const out=[],seen=new Set([x+','+y]),q=[[x,y]];
  while(q.length){const [a,b]=q.shift();out.push([a,b]);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=a+dx,ny=b+dy,k=nx+','+ny;if(nx<0||ny<0||nx>=W||ny>=H||seen.has(k)||MAP[ny][nx]!==ch||S.open[CUR+':'+k])continue;seen.add(k);q.push([nx,ny])}}
  return out}
-async function fieldUse(x,y,t){
- const need=t==='J'?'natura':'ogien';
- await say({G:'Gęsty, ciernisty gąszcz. Kolce są twarde jak gwoździe...',I:'Gruby blok lodu. Zamarznięty na kamień!',J:'Mały kiełek pnącza. Wygląda, jakby bardzo chciał urosnąć...'}[t]);
+const FIELD={G:{el:'ogien',look:'Gęsty, ciernisty gąszcz. Kolce są twarde jak gwoździe...',ask:'może wypalić gąszcz',done:'Fffuuu! Gąszcz płonie i znika w kłębach dymu. Droga wolna!',col:'#ff8a2a',fx:'crit'},
+ I:{el:'ogien',look:'Gruby blok lodu. Zamarznięty na kamień!',ask:'może roztopić lód',done:'Psssyk! Lód topnieje w kałużę. Przejście otwarte!',col:'#bfe8ff',fx:'crit'},
+ J:{el:'natura',look:'Mały kiełek pnącza. Wygląda, jakby bardzo chciał urosnąć...',ask:'może sprawić, że z kiełka wyrośnie most',done:'Kiełek rośnie, rośnie... i wyrasta z niego mocny most z pnączy!',col:'#7be07a',fx:'search'},
+ 'ł':{el:'woda',look:'Rzeka gorącej lawy! Bucha żarem i syczy...',ask:'może ostudzić lawę wodą',done:'Chlust! Psssssyk! Lawa stygnie w twardy, czarny kamień. Można przejść!',col:'#8ac8ff',fx:'search'},
+ o:{el:'ziemia',look:'Ogromne głazy zawaliły korytarz. Nie da się ich przesunąć...',ask:'może rozkruszyć głazy',done:'Bum! Trach! Głazy rozsypują się w drobny piasek. Korytarz wolny!',col:'#c0955f',fx:'crit'},
+ 'ź':{el:'wiatr',look:'Chmurowa przepaść! W dole widać tylko gwiazdy...',ask:'może zebrać obłoki w most',done:'Wiuuu! Wiatr zgarnia obłoki w puszysty, mocny most. Można iść!',col:'#e8f4ff',fx:'search'}};
+const NEED_TXT={ogien:'Tylko ogień da temu radę! Potrzebujesz ognistego Gwiezdniaka w drużynie (i to takiego, który ma siły).',natura:'Potrzebujesz Gwiezdniaka Natury, który pomoże kiełkowi urosnąć!',
+ woda:'Lawę ostudzi tylko woda! Potrzebujesz wodnego Gwiezdniaka w drużynie (i to takiego, który ma siły).',ziemia:'Głazy rozkruszy tylko Gwiezdniak Ziemi. Weź takiego do drużyny!',wiatr:'Most z obłoków zbuduje tylko Gwiezdniak Wiatru. Weź takiego do drużyny!'};
+async function fieldUse(x,y,t){const F=FIELD[t],need=F.el;
+ await say(F.look);
  if(!S.skills){await say('Strażniczka Ewa w Stacji Strażników uczy Mocy w terenie. Może ona coś poradzi?');return}
  const m=S.party.find(q=>q.hp>0&&SPECIES[q.sp].el===need);
- if(!m){await say(need==='ogien'?'Tylko ogień da temu radę! Potrzebujesz ognistego Gwiezdniaka w drużynie (i to takiego, który ma siły).':'Potrzebujesz Gwiezdniaka Natury, który pomoże kiełkowi urosnąć!');return}
- const a=await ask({G:`${nm(m)} może wypalić gąszcz. Zrobić to?`,I:`${nm(m)} może roztopić lód. Zrobić to?`,J:`${nm(m)} może sprawić, że z kiełka wyrośnie most. Zrobić to?`}[t],['Tak!','Nie']);if(a!==0)return;hideDlg();
+ if(!m){await say(NEED_TXT[need]);return}
+ const a=await ask(`${nm(m)} ${F.ask}. Zrobić to?`,['Tak!','Nie']);if(a!==0)return;hideDlg();
  let tiles;
  if(t==='J'){tiles=[[x,y]];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const c=MAP[ny][nx];if((c==='g'||c==='^')&&!S.open[CUR+':'+nx+','+ny])tiles=tiles.concat(flood(nx,ny,c))}}
  else tiles=flood(x,y,t);
  tiles.sort((p,q)=>Math.hypot(p[0]-x,p[1]-y)-Math.hypot(q[0]-x,q[1]-y));
- burst(P.x*16+8,P.y*16+4,EL[need].c,14,true);sfx(need==='ogien'?'crit':'search');await wait(350);
- for(const [tx,ty] of tiles){burst(tx*16+8,ty*16+8,need==='ogien'?(t==='I'?'#bfe8ff':'#ff8a2a'):'#7be07a',10,t!=='I');S.open[CUR+':'+tx+','+ty]=1;sfx('blip');await wait(110)}
- sfx('ok');
- await say({G:'Fffuuu! Gąszcz płonie i znika w kłębach dymu. Droga wolna!',I:'Psssyk! Lód topnieje w kałużę. Przejście otwarte!',J:'Kiełek rośnie, rośnie... i wyrasta z niego mocny most z pnączy!'}[t]);
- save()}
+ burst(P.x*16+8,P.y*16+4,EL[need].c,14,true);sfx(F.fx);await wait(350);
+ const many=tiles.length>30,dt=many?Math.max(8,Math.floor(2400/tiles.length)):110;
+ for(const [tx,ty] of tiles){burst(tx*16+8,ty*16+8,F.col,many?4:10,t!=='I');S.open[CUR+':'+tx+','+ty]=1;if(!many||Math.random()<.15)sfx('blip');await wait(dt)}
+ sfx('ok');await say(F.done);save()}
 async function coldMsg(){const f=fireMon();
  if(!f){await say('Brrr! Zamieć! Wiatr jest lodowaty... Bez ciepła nie dasz rady. Potrzebujesz ognistego Gwiezdniaka w drużynie.');return}
  await say('Brrr! Zamieć! Za zimno, żeby iść dalej...');
@@ -1947,9 +2536,9 @@ const KEEPERS={
   end:n=>['Józek: Zamieć ustała! Widać całe góry jak na dłoni!',
    'Józek: Piąty Mroczny Odłamek... Jarek, Ola, Róża i Jagoda właśnie dzwonią — wszystkie odłamki świecą jednocześnie!',
    'Józek: Gdy złożyć je razem, tworzą gwiazdę. Wygląda jak mapa nieba...',
-   'Józek: Coś tam na górze na nas czeka. Ale to już opowieść na inny dzień!'],
-  panel:n=>`<h2>⭐ KONIEC ETAPU 5: ŚNIEŻNE SZCZYTY ⭐</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('mountains')} rannych Gwiezdniaków w górach i ${G('uspokoiłeś','uspokoiłaś')} Szronosmoka.</p><p>Pięć Mrocznych Odłamków tworzy gwiezdną mapę... Dokąd prowadzi?</p><p><b>Ciąg dalszy nastąpi!</b></p><p>Możesz dalej grać: odnajdź wszystkich rannych, złap wszystkie Gwiezdniaki i pomóż im ewoluować.</p>`,
-  next:'⭐ Wszystkie etapy ukończone!',
+   'Józek: Ale mapa jest niepełna — brakuje jeszcze czterech odłamków! Najbliższy sygnał dochodzi z Wulkanu Żaru.'],
+  panel:n=>`<h2>⭐ KONIEC ETAPU 5: ŚNIEŻNE SZCZYTY ⭐</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('mountains')} rannych Gwiezdniaków w górach i ${G('uspokoiłeś','uspokoiłaś')} Szronosmoka.</p><p>Pięć Mrocznych Odłamków tworzy gwiezdną mapę... Dokąd prowadzi?</p><p><b>Następny przystanek: Wulkan Żaru!</b> Porozmawiaj z Pilotem Bartkiem.</p>`,
+  next:'Nowe zadanie: Jedź z Bartkiem do Wulkanu Żaru',
   menu:()=>`Józek: Witaj w schronisku, ${S.name}! Czym mogę służyć?`,
   heal:'Józek: Herbatka z malinami i ciepły kocyk — gotowe! Wszyscy zdrowi. Dorzuciłem Lampiony i Zioła (min. 5 sztuk).',
   hint(n){if(S.quest===22)return n>=3?'Józek: Masz już 3 uratowane — chodź do schroniska!':`Józek: Szukaj rannych klawiszem [F]. Uratowane: ${n}/3.`;
@@ -1991,8 +2580,28 @@ function questList(){const c=id=>Math.min(rescuedCount(id),3);const r3=(id,who)=
  [`Uratuj 3 ranne Gwiezdniaki w górach (${c('mountains')}/3) i wróć do Józka.`,r3('mountains','Józek')],
  ['Nakarm ognistego Gwiezdniaka rybą, przejdź przez zamieć i uspokój Szronosmoka na szczycie.','🎯 Szczyt (przez zamieć)'],
  ['Zanieś piąty Mroczny Odłamek Góralowi Józkowi.','🎯 Wróć do Józka'],
- ['Wszystkie etapy ukończone! Odnajdź wszystkich rannych, łap Gwiezdniaki i pomóż im ewoluować.',`⭐ Uratowane: ${totalRescued()}/${totalInjured()}`]]}
-const STAGES=[{h:'🌴 Etap 1 · Wielka Dżungla',a:0,b:3},{h:'🏜️ Etap 2 · Pustynia Słońca',a:4,b:8},{h:'🌼 Etap 3 · Łąka Kwiatów',a:9,b:14},{h:'🐸 Etap 4 · Bagno Mgieł',a:15,b:19},{h:'🏔️ Etap 5 · Śnieżne Szczyty',a:20,b:24},{h:'⭐ Wolna gra',a:25,b:25}];
+ ['Jedź z Pilotem Bartkiem do Wulkanu Żaru.','🎯 Bartek → Wulkan Żaru'],
+ ['Znajdź Kowala Bogdana w kuźni.','🎯 Znajdź Kowala Bogdana'],
+ [`Uratuj 3 ranne Gwiezdniaki na wulkanie (${c('volcano')}/3) i wróć do Bogdana.`,r3('volcano','Bogdan')],
+ ['Ostudź rzekę lawy wodnym Gwiezdniakiem i uspokój Lawogrzbieta w kraterze.','🎯 Krater wulkanu (północ)'],
+ ['Zanieś szósty Mroczny Odłamek Kowalowi Bogdanowi.','🎯 Wróć do Bogdana'],
+ ['Jedź z Pilotem Bartkiem do Kryształowych Jaskiń.','🎯 Bartek → Jaskinie'],
+ ['Znajdź Grotołazkę Igę w jej obozie.','🎯 Znajdź Grotołazkę Igę'],
+ [`Uratuj 3 ranne Gwiezdniaki w jaskiniach (${c('caves')}/3) i wróć do Igi.`,r3('caves','Iga')],
+ ['Rozkrusz głazy Gwiezdniakiem Ziemi i uspokój Kryształozaura w Kryształowej Grocie.','🎯 Kryształowa Grota (północ)'],
+ ['Zanieś siódmy Mroczny Odłamek Grotołazce Idze.','🎯 Wróć do Igi'],
+ ['Płyń z Pilotem Bartkiem na Wyspy Burz.','🎯 Bartek → Wyspy Burz'],
+ ['Znajdź Rybaka Staszka w chatce przy przystani.','🎯 Znajdź Rybaka Staszka'],
+ [`Uratuj 3 ranne Gwiezdniaki na wyspach (${c('islands')}/3) i wróć do Staszka.`,r3('islands','Staszek')],
+ ['Przepłyń z wodnym Gwiezdniakiem od wyspy do wyspy i uspokój Burzogona na Skale Sztormu.','🎯 Skała Sztormu (północ)'],
+ ['Zanieś ósmy Mroczny Odłamek Rybakowi Staszkowi.','🎯 Wróć do Staszka'],
+ ['Leć z Pilotem Bartkiem do Gwiezdnych Ruin.','🎯 Bartek → Gwiezdne Ruiny'],
+ ['Znajdź Astronomkę Lenę w obserwatorium.','🎯 Znajdź Astronomkę Lenę'],
+ [`Uratuj 3 ranne Gwiezdniaki w ruinach (${c('sky')}/3) i wróć do Leny.`,r3('sky','Lena')],
+ ['Zbuduj most z obłoków Gwiezdniakiem Wiatru i uspokój Zaćmiona w Gwiezdnej Świątyni.','🎯 Gwiezdna Świątynia (północ)'],
+ ['Zanieś ostatni Mroczny Odłamek Astronomce Lenie.','🎯 Wróć do Leny'],
+ ['Wszystkie etapy ukończone! Odnajdź wszystkich rannych, łap Gwiezdniaki i pomóż im osiągnąć trzecie formy.',`⭐ Uratowane: ${totalRescued()}/${totalInjured()}`]]}
+const STAGES=[{h:'🌴 Etap 1 · Wielka Dżungla',a:0,b:3},{h:'🏜️ Etap 2 · Pustynia Słońca',a:4,b:8},{h:'🌼 Etap 3 · Łąka Kwiatów',a:9,b:14},{h:'🐸 Etap 4 · Bagno Mgieł',a:15,b:19},{h:'🏔️ Etap 5 · Śnieżne Szczyty',a:20,b:24},{h:'🌋 Etap 6 · Wulkan Żaru',a:25,b:29},{h:'💎 Etap 7 · Kryształowe Jaskinie',a:30,b:34},{h:'🏝️ Etap 8 · Wyspy Burz',a:35,b:39},{h:'🌌 Etap 9 · Gwiezdne Ruiny',a:40,b:44},{h:'⭐ Wolna gra',a:45,b:45}];
 function questScreen(){const Q=questList();let rows='';
  for(const st of STAGES){if(S.quest<st.a)continue;rows+=`<div class="qhead">${st.h}</div>`;
   if(S.quest>st.b){rows+='<div class="qrow done">✔ Etap ukończony</div>';continue}
@@ -2005,16 +2614,21 @@ function partyRow(m){const p=m.hp/maxHp(m),e=EL[SPECIES[m.sp].el];
  return `<div class="prow"><img src="${spriteURL(m.sp,m.pure)}"><div class="pinfo"><div class="pn">${nm(m)} <span class="lv">Poz. ${m.lvl}</span> <span>${e.i}</span></div><div class="bar"><i style="width:${p*100}%;background:${hpCol(p)}"></i></div><div class="phn">${m.hp<=0?'😵 wyczerpany':m.hp+' / '+maxHp(m)+' PZ'}${m.pts?`<span class="ptsTag">+${m.pts} pkt</span>`:''}${canEvo(m)?'<span class="ptsTag evoTag">✨ ewolucja</span>':''}</div></div></div>`}
 let lastMenu=0;
 async function startMenu(){
- while(true){const i=await choose(['🐾 Drużyna','🎒 Plecak','📜 Zadania','📖 Gwiezdnik','💾 Zapisz grę',`🔊 Dźwięk: ${soundOn?'wł.':'wył.'}`,'🎮 Sterowanie','👥 Zmień gracza','✖ Zamknij'],{cls:'menuR',start:lastMenu});
-  if(i<0||i===8)return;lastMenu=i;
-  if(i===0)await partyScreen();
-  else if(i===1)await bagScreen();
-  else if(i===2)await questScreen();
-  else if(i===3)await dexScreen();
-  else if(i===4){save();await say(`Gra zapisana! (zapis gracza: ${S.name})`);hideDlg()}
-  else if(i===5){soundOn=!soundOn}
-  else if(i===6)await showPanel(`<h2>🎮 Sterowanie</h2><p>Strzałki / WASD — chodzenie (Shift — bieg)</p><p>Spacja / Enter / E — rozmowa, wybór, dalej</p><p>F — Szukanie rannych Gwiezdniaków</p><p>M / Esc — menu, cofnij</p><p>Myszką też możesz klikać w menu i okna dialogowe.</p>`);
-  else if(i===7){const a=await ask(`Zapisać grę gracza ${S.name} i wrócić do wyboru zapisu?`,['Tak','Nie']);hideDlg();if(a===0){save();await cloudFlush();lastMenu=0;await fadeOut(350);held=[];return titleScreen()}}}}
+ while(true){const M=[['party','🐾 Drużyna'],['bag','🎒 Plecak'],['quest','📜 Zadania'],['dex','📖 Gwiezdnik'],['trainer',`🎓 Trener · poz. ${trLvl()}`]];
+  if(S.items.kettle)M.push(['alch','🧪 Alchemia']);
+  M.push(['save','💾 Zapisz grę'],['sound',`🔊 Dźwięk: ${soundOn?'wł.':'wył.'}`],['keys','🎮 Sterowanie'],['switch','👥 Zmień gracza'],['close','✖ Zamknij']);
+  const i=await choose(M.map(x=>x[1]),{cls:'menuR menuMain',start:Math.min(lastMenu,M.length-1)});
+  if(i<0||M[i][0]==='close')return;lastMenu=i;const k=M[i][0];
+  if(k==='party')await partyScreen();
+  else if(k==='bag')await bagScreen();
+  else if(k==='quest')await questScreen();
+  else if(k==='dex')await dexScreen();
+  else if(k==='trainer')await trainerScreen();
+  else if(k==='alch')await alchemyScreen();
+  else if(k==='save'){save();await say(`Gra zapisana! (zapis gracza: ${S.name})`);hideDlg()}
+  else if(k==='sound'){soundOn=!soundOn}
+  else if(k==='keys')await showPanel(`<h2>🎮 Sterowanie</h2><p>Strzałki / WASD — chodzenie (Shift — bieg)</p><p>Spacja / Enter / E — rozmowa, wybór, dalej (także zrywanie jagód)</p><p>F — Szukanie rannych Gwiezdniaków</p><p>M / Esc — menu, cofnij</p><p>Myszką też możesz klikać w menu i okna dialogowe.</p>`);
+  else if(k==='switch'){const a=await ask(`Zapisać grę gracza ${S.name} i wrócić do wyboru zapisu?`,['Tak','Nie']);hideDlg();if(a===0){save();await cloudFlush();lastMenu=0;await fadeOut(350);held=[];return titleScreen()}}}}
 async function partyScreen(){let start=0;
  while(true){if(!S.party.length){await say('Nie masz jeszcze żadnego Gwiezdniaka.');hideDlg();return}
   const i=await choose(S.party.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2,start});if(i<0)return;start=i;
@@ -2053,6 +2667,9 @@ async function bagScreen(){
   if(S.items.rod)it.push({k:'rod',l:'🎣 Wędka',d:'Stań przodem do wody i naciśnij Spację, żeby łowić. Gdy spławik zanurkuje — szybko Spacja!'});
   if(S.items.fish)it.push({k:'fish',l:`🐟 Ryby × ${S.items.fish}`,d:'Nakarm nimi ognistego Gwiezdniaka (wyleczy się i ogrzeje cię w zamieci) albo upiecz je z jego pomocą.'});
   if(S.items.cooked)it.push({k:'cooked',l:`🍖 Pieczone ryby × ${S.items.cooked}`,d:'Pyszne i pożywne! Leczą 60 PZ (także wyczerpanego Gwiezdniaka).'});
+  for(const k of ['jr','jb','jz'])if(S.items[k])it.push({k,l:`${BERRIES[k].i} ${BERRIES[k].n} × ${S.items[k]}`,d:BERRIES[k].d});
+  for(const k of ['potion','tonic','elixir'])if(S.items[k])it.push({k,l:`${POTIONS[k].i} ${POTIONS[k].n} × ${S.items[k]}`,d:POTIONS[k].d});
+  if(S.items.kettle)it.push({k:'kettle',l:'🧪 Kociołek alchemika',d:'Gotuj w nim mikstury z jagód (także: Menu → 🧪 Alchemia).'});
   if(S.items.shard)it.push({k:'shard',l:`💎 Mroczne Odłamki × ${S.items.shard}`,d:'Ciemne kryształy z czół szalejących Gwiezdniaków. Pulsują dziwną energią...'});
   it.push({k:'back',l:'Wróć',d:''});
   const i=await choose(it.map(x=>x.l),{cls:'menuR',info:k=>it[k].d,infoCls:'traitInfo'});
@@ -2063,6 +2680,9 @@ async function bagScreen(){
   else if(k==='rod')await say('Wędka od Strażniczki Ewy. Stań przodem do wody i naciśnij Spację!');
   else if(k==='fish')await fishMenu();
   else if(k==='cooked'){setDlg('Kogo nakarmić pieczoną rybą?');const j=await choose(S.party.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2});if(j>=0)await useFood(S.party[j])}
+  else if(BERRIES[k])await say(S.items.kettle?'Z jagód ugotujesz mikstury w kociołku: Menu → 🧪 Alchemia.':'Alchemiczka Zuzia w dżungli wie, jak zrobić z jagód mikstury!');
+  else if(k==='kettle'){hideDlg();await alchemyScreen();continue}
+  else if(POTIONS[k]){if(POTIONS[k].all){await usePotion(null,k,false);continue}if(!S.party.length)continue;setDlg(`Komu podać: ${POTIONS[k].n}?`);const j=await choose(S.party.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2});if(j>=0)await usePotion(S.party[j],k,false);hideDlg();continue}
   else if(k==='shard')await say(S.items.shard>1?`Mroczne Odłamki: ${S.items.shard}. Gdy leżą obok siebie, wszystkie zaczynają świecić...`:'Mroczny Odłamek. Ola na pewno będzie chciała go zbadać.');
   hideDlg();}}
 function dexScreen(){const keys=DEX_ORDER;const seen=keys.filter(k=>S.seen[k]).length,ca=keys.filter(k=>S.caught[k]).length;
@@ -2103,6 +2723,8 @@ async function battle(enemy,o={}){
  while(!result)result=await turn();
  hideDlg();await fadeOut(350);showBattleUI(false);state.mode='world';PARTS=[];B.e.hp=Math.max(0,B.e.hp);
  const res=result;B=null;await fadeIn(350);
+ if(res==='win'||res==='caught'){trGain(o.boss?80:res==='caught'?12:6);
+  if(res==='win'&&!o.boss&&Math.random()<.3){const k=Math.random()<.6?'jr':Math.random()<.8?'jb':'jz';addBerry(k);toast(`${BERRIES[k].i} Gwiezdniak zostawił jagodę: ${BERRIES[k].n}!`)}}
  if(res==='lose')await blackout();else await checkEvos();
  save();return res;}
 async function turn(){
@@ -2176,10 +2798,10 @@ async function checkEnd(){
   if(S.party.some(m=>m.hp>0)){await battleParty(true);return null}
   await say('Wszystkie twoje Gwiezdniaki są wyczerpane!');return'lose'}
  return null}
-async function awardExp(){const e=B.e;const base=Math.floor(SPECIES[e.sp].xp*e.lvl/6*(B.boss?1.5:1));
+async function awardExp(){const e=B.e;const base=Math.floor(SPECIES[e.sp].xp*e.lvl/6*(B.boss?1.5:1)*expBonus());
  for(const m of S.party){if(m.hp<=0||m===e)continue;const amt=B.part.has(m.uid)?base:Math.floor(base*.3);if(amt>0)await giveExp(m,amt)}}
-async function giveExp(m,amt){if(m.lvl>=50)return;m.exp+=amt;await say(`${nm(m)} zdobywa ${amt} pkt. doświadczenia!`,{auto:B?1100:0});updBoxes();
- while(m.lvl<50&&m.exp>=expFor(m.lvl+1)){const old=maxHp(m);m.lvl++;m.pts+=2;if(m.hp>0)m.hp+=maxHp(m)-old;sfx('lvl');updBoxes();
+async function giveExp(m,amt){if(m.lvl>=LVL_MAX)return;m.exp+=amt;await say(`${nm(m)} zdobywa ${amt} pkt. doświadczenia!`,{auto:B?1100:0});updBoxes();
+ while(m.lvl<LVL_MAX&&m.exp>=expFor(m.lvl+1)){const old=maxHp(m);m.lvl++;m.pts+=2;if(m.hp>0)m.hp+=maxHp(m)-old;sfx('lvl');updBoxes();
   await say(`${nm(m)} awansuje na poziom ${m.lvl}! Dostaje 2 punkty cech.`);
   if(!S.hints.pts){S.hints.pts=1;await say('Punkty cech rozdasz w Menu [M] → Drużyna → Szczegóły i cechy.')}
   await learnAt(m)}}
@@ -2191,10 +2813,12 @@ async function teach(m,id){if(m.moves.some(x=>x.id===id))return;const mv=MOVES[i
  const old=MOVES[m.moves[i].id].n;m.moves[i]={id,pp:mv.pp};await say(`${nm(m)} zapomina ${old}... i uczy się: ${mv.n}!`)}
 async function learnAt(m){for(const [l,id] of SPECIES[m.sp].learn)if(l===m.lvl)await teach(m,id)}
 async function battleBag(){
- const it=[`🏮 Lampion Gwiezdny × ${S.items.lantern}`,`🌿 Zioła lecznicze × ${S.items.herb}`];if(S.items.cooked)it.push(`🍖 Pieczona ryba × ${S.items.cooked}`);
- const i=await choose(it,{cls:'menuR'});if(i<0)return null;
- if(i===0){if(S.items.lantern<=0){await say('Nie masz już Lampionów!',{auto:1000});return null}return await throwLantern()}
- const food=i===2;
+ const it=[{k:'lantern',l:`🏮 Lampion Gwiezdny × ${S.items.lantern}`},{k:'herb',l:`🌿 Zioła lecznicze × ${S.items.herb}`}];if(S.items.cooked)it.push({k:'cooked',l:`🍖 Pieczona ryba × ${S.items.cooked}`});
+ for(const k of ['potion','tonic','elixir'])if(S.items[k])it.push({k,l:`${POTIONS[k].i} ${POTIONS[k].n} × ${S.items[k]}`});
+ const i=await choose(it.map(x=>x.l),{cls:'menuR'});if(i<0)return null;const k=it[i].k;
+ if(k==='lantern'){if(S.items.lantern<=0){await say('Nie masz już Lampionów!',{auto:1000});return null}return await throwLantern()}
+ if(POTIONS[k])return (await usePotion(pMon(),k,true))?'used':null;
+ const food=k==='cooked';
  if((food?S.items.cooked:S.items.herb)<=0){await say(food?'Nie masz już pieczonych ryb!':'Nie masz już Ziół!',{auto:1000});return null}
  const pm=pMon();if(pm.hp>=maxHp(pm)){await say(`${nm(pm)} ma pełne zdrowie.`,{auto:1000});return null}
  if(food)S.items.cooked--;else S.items.herb--;const b=pm.hp;pm.hp=Math.min(maxHp(pm),pm.hp+(food?60:25));sfx('heal');burst(BPOS.p.x,BPOS.p.y,'#8dffa8',16,true);updBoxes();await wait(500);
@@ -2238,7 +2862,7 @@ async function blackout(){const Hm=MD.indoor?MAPS.jungle:MD;
  await say(Hm.healLine);}
 const WILD={
  jungle:{split:16,
-  n:[['ciernik',25,5,7],['magmak',18,5,7],['mrokot',16,5,8],['woltus',15,5,7],['glazik',13,5,7],['pierzak',13,5,7]],
+  n:[['ciernik',25,7,9],['magmak',18,7,9],['mrokot',16,7,9],['woltus',15,7,9],['glazik',13,7,9],['pierzak',13,7,9]],
   s:[['ciernik',34,2,4],['woltus',18,2,4],['pierzak',18,2,4],['glazik',14,3,5],['kropelek',8,2,4],['iskrzyk',5,3,4],['pnaczek',3,3,4]]},
  desert:{split:14,
   n:[['skorpik',22,14,16],['wirek',20,14,16],['piaskun',18,14,16],['kaktusik',16,14,16],['skarabek',10,14,16],['glazik',8,14,16]],
@@ -2258,7 +2882,7 @@ const WATER={jungle:[['rybik',50,10,13],['kropelek',25,10,13],['krabol',15,11,13
  meadow:[['rybik',40,16,19],['meduzka',25,17,19],['krabol',25,17,19],['szczupior',5,19,20]],
  swamp:[['zabol',30,21,24],['rybik',25,21,24],['meduzka',20,21,24],['krabol',20,21,24],['meduzja',5,23,25]],
  mountains:[['pingul',35,25,28],['rybik',20,25,28],['krabol',20,25,28],['meduzka',15,25,28],['szczupior',10,27,29]]};
-async function wildBattle(water){let tbl;if(water===true)tbl=WATER[CUR];else{const w=WILD[CUR];if(!w)return;tbl=P.y<w.split?w.n:w.s}
+async function wildBattle(water){let tbl;if(water===true)tbl=WATER[CUR];else{tbl=wildTable();if(!tbl)return}
  if(!tbl)return;let r=Math.random()*tbl.reduce((a,b)=>a+b[1],0);let row=tbl[0];for(const t of tbl){r-=t[1];if(r<=0){row=t;break}}
  await battle(makeMon(row[0],randi(row[2],row[3])),{water:water===true});}
 const BOSS={
@@ -2350,7 +2974,7 @@ function drawWorld(){
  const camX=clamp(Math.round(P.px+8-120),0,W*16-240),camY=clamp(Math.round(P.py+8-80),0,H*16-160);
  const f=Math.floor(T/450)%2,x0=Math.floor(camX/16),y0=Math.floor(camY/16);
  const fz=Math.floor(T/140)%3;
- for(let ty=y0;ty<=y0+10&&ty<H;ty++)for(let tx=x0;tx<=x0+15&&tx<W;tx++){const t=tileAt(tx,ty);g.drawImage(tileImg(t,VAR[ty][tx],t==='~'||t==='w'||t==='q'||t==='g'?f:t==='Z'||t==='z'?fz:0),tx*16-camX,ty*16-camY)}
+ for(let ty=y0;ty<=y0+10&&ty<H;ty++)for(let tx=x0;tx<=x0+15&&tx<W;tx++){const t=tileAt(tx,ty);g.drawImage(tileImg(t,VAR[ty][tx],'~wqgłńźŃ'.includes(t)?f:t==='Z'||t==='z'?fz:0),tx*16-camX,ty*16-camY)}
  if(CUR==='mountains'&&S.warm>0){const pul=Math.sin(T/200)*.5+.5,gx=P.px+8-camX,gy=P.py+8-camY;const gr=g.createRadialGradient(gx,gy,2,gx,gy,26+pul*3);gr.addColorStop(0,'rgba(255,170,60,.4)');gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.fillRect(gx-32,gy-32,64,64)}
  const list=[];
  for(const e of ENTS)if(isActive(e))list.push({y:e.py,d:()=>drawEnt(e,camX,camY)});
@@ -2365,13 +2989,17 @@ function weather(){
  if(CUR==='desert'){g.fillStyle='rgba(255,244,210,.6)';for(let i=0;i<26;i++){const x=((i*53+T*.03*(1+i%3))%260)-10,y=(i*37+Math.sin(T/700+i)*6+160)%160;g.fillRect(x|0,y|0,1,1)}}
  else if(CUR==='mountains'){g.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<40;i++){const x=((i*61+T*.012*(2+i%3))%260)-10,y=((i*43+T*.03*(1+i%2))%175)-8;const s=i%4?1:2;g.fillRect(x|0,y|0,s,s)}}
  else if(CUR==='swamp'){g.fillStyle='rgba(225,240,230,.11)';for(let i=0;i<7;i++){const x=((i*97+T*.008*(1+i%2))%340)-50,y=(i*53+Math.sin(T/2000+i)*8)%170;g.beginPath();g.ellipse(x,y,56,14,0,0,TAU);g.fill()}}
- else if(CUR==='meadow'){g.fillStyle='rgba(255,170,210,.85)';for(let i=0;i<10;i++){const x=((i*71+T*.02*(1+i%3))%260)-10,y=((i*37+T*.012+Math.sin(T/600+i)*6)%170)-5;g.fillRect(x|0,y|0,2,1)}}}
+ else if(CUR==='meadow'){g.fillStyle='rgba(255,170,210,.85)';for(let i=0;i<10;i++){const x=((i*71+T*.02*(1+i%3))%260)-10,y=((i*37+T*.012+Math.sin(T/600+i)*6)%170)-5;g.fillRect(x|0,y|0,2,1)}}
+ else if(CUR==='volcano'){for(let i=0;i<22;i++){const x=((i*67+Math.sin(T/900+i)*10)%250)-5,y=170-((i*41+T*.025*(1+i%3))%180);g.fillStyle=i%3?'rgba(255,140,40,.85)':'rgba(255,220,90,.9)';g.fillRect(x|0,y|0,1,i%4?1:2)}}
+ else if(CUR==='caves'){g.fillStyle='rgba(10,8,30,.16)';g.fillRect(0,0,240,160);for(let i=0;i<14;i++){g.fillStyle=`rgba(140,240,255,${.3+.5*Math.abs(Math.sin(T/600+i*1.7))})`;g.fillRect((i*53+11)%240,(i*37+23)%160,1,1)}}
+ else if(CUR==='islands'){g.strokeStyle='rgba(200,225,255,.45)';g.lineWidth=1;g.beginPath();for(let i=0;i<34;i++){const x=((i*47+T*.09)%270)-15,y=((i*31+T*.22)%180)-10;g.moveTo(x,y);g.lineTo(x-3,y+7)}g.stroke();if(Math.floor(T/97)%61===0){g.fillStyle='rgba(255,255,255,.22)';g.fillRect(0,0,240,160)}}
+ else if(CUR==='sky'){for(let i=0;i<20;i++){g.fillStyle=i%3?`rgba(255,255,255,${.2+.7*Math.abs(Math.sin(T/800+i*2.3))})`:`rgba(255,220,120,${.2+.7*Math.abs(Math.sin(T/800+i*2.3))})`;const x=(i*61+7)%240,y=(i*43+5)%160;g.fillRect(x,y,1,1);if(i%5===0)g.fillRect(x-1,y,3,1)}}}
 function drawBobber(camX,camY){const bx=FISH.x*16+8-camX,by=FISH.y*16+8-camY+(FISH.bite?3:Math.sin(T/250)*1.2);const px=P.px+8-camX+DIRS[P.dir][0]*6,py=P.py-camY+4;
  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo((px+bx)/2,Math.min(py,by)-12,bx,by);g.stroke();
  g.fillStyle='#e8343a';g.fillRect(bx-2,by-3,4,3);g.fillStyle='#fff';g.fillRect(bx-2,by,4,2);
  if(FISH.bite){g.strokeStyle='rgba(255,255,255,.85)';g.beginPath();g.ellipse(bx,by+2,6+Math.sin(T/80)*2,2,0,0,TAU);g.stroke();g.fillStyle='#1d1b2e';g.fillRect(bx-2,by-17,4,10);g.fillStyle='#ffd84a';g.fillRect(bx-1,by-16,2,6);g.fillRect(bx-1,by-9,2,1)}}
 function shadow(x,y,rx=5){g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y,rx,2,0,0,TAU);g.fill()}
-function grassOver(x,y,camX,camY){const t=tileAt(x,y);if(t===','||t==='y'||t==='n'||t==='u')g.drawImage(tileImg(t,VAR[y][x],0),0,9,16,7,x*16-camX,y*16-camY+9,16,7)}
+function grassOver(x,y,camX,camY){const t=tileAt(x,y);if(',ynumżŻŁ'.includes(t))g.drawImage(tileImg(t,VAR[y][x],0),0,9,16,7,x*16-camX,y*16-camY+9,16,7)}
 function drawPlayer(camX,camY){let fr=0;if(P.moving){const k=P.mt/P.dur;if(k>.15&&k<.85)fr=P.step%2?1:2}
  const x=Math.round(P.px-camX),y=Math.round(P.py-camY);
  if(SWIM.includes(tileAt(Math.round(P.px/16),Math.round(P.py/16)))){const m=S.party.find(q=>q.hp>0&&SPECIES[q.sp].el==='woda')||S.party.find(q=>SPECIES[q.sp].el==='woda');const bob=Math.floor(T/300)%2;
@@ -2387,6 +3015,7 @@ function drawFollower(camX,camY){const m=S.party[0];if(!m)return;if(SWIM.include
 function drawEnt(e,camX,camY){const x=Math.round(e.px-camX),y=Math.round(e.py-camY);
  if(x<-40||y<-40||x>280||y>200)return;
  if(e.kind==='npc'){shadow(x+8,y+15);g.drawImage(personImg(e.look,e.dir,0),x-1,y-5);return}
+ if(e.kind==='jeep'&&e.veh){drawVeh(e,x,y);return}
  if(e.kind==='jeep'){const fl=e.x<10;g.save();if(fl){g.translate(x*2+32,0);g.scale(-1,1)}
   shadow(x+16,y+15,16);const r=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};
   r(1,1,30,12,'#1d1b2e');r(2,2,28,10,'#7a9a3a');r(2,8,28,4,'#5a7a2a');r(2,5,28,1,'#9aba5a');
@@ -2414,7 +3043,295 @@ const BTH={
  mist:{sky:['#2a2a3a','#5a6a7a'],gnd:['#4a5a4a','#2e3a30'],b1:'#3a4a3e',b2:'#2a3a30',fl:'#4a5a4a',p1:'#3a4a3a',p2:'#5a6a58',spark:1,fog:1},
  mountains:{sky:['#a8d0ff','#eef6ff'],gnd:['#f2f6fa','#c8d8e8'],b1:'#9aaccc',b2:'#7a8cac',fl:'#eef4fa',p1:'#c8d4e4',p2:'#ffffff',snow:1},
  peak:{sky:['#1a2a4a','#6a8ab8'],gnd:['#d8e4f0','#9aaccc'],b1:'#6a7a9a',b2:'#4a5a7a',fl:'#d8e4f0',p1:'#a8b8d0',p2:'#eef4fa',snow:1,spark:1},
- lake:{sky:['#8fd4ff','#e0f4ff'],gnd:['#4aa8e8','#2a78c0'],b1:'#5ab0a0',b2:'#4a9a8a',fl:'#4aa8e8',p1:'#3a8ad0',p2:'#7cc8f8'}};
+ lake:{sky:['#8fd4ff','#e0f4ff'],gnd:['#4aa8e8','#2a78c0'],b1:'#5ab0a0',b2:'#4a9a8a',fl:'#4aa8e8',p1:'#3a8ad0',p2:'#7cc8f8'},
+ volcano:{sky:['#5a2a2a','#d8703a'],gnd:['#5a4a4e','#3a3036'],b1:'#4a3a3e',b2:'#3a2c30',fl:'#5a4a4e',p1:'#3a2e32',p2:'#6a5a5e',ember:1},
+ caldera:{sky:['#2a0a0a','#a0301a'],gnd:['#4a3236','#2a1a1e'],b1:'#5a2a1a',b2:'#3a1a10',fl:'#4a3236',p1:'#c8501a',p2:'#5a3a3a',ember:1,spark:1},
+ caves:{sky:['#14122a','#2e2a4a'],gnd:['#3a3550','#24203a'],b1:'#2a2640',b2:'#1e1a32',fl:'#3a3550',p1:'#2a2640',p2:'#4a4664',crystal:1},
+ crystalhall:{sky:['#0a1a3a','#2a6a9a'],gnd:['#3a4a6a','#1e2a44'],b1:'#2a4a7a',b2:'#1a3a5a',fl:'#3a4a6a',p1:'#2a5a8a',p2:'#6ac8ff',crystal:1,spark:1},
+ islands:{sky:['#6a8aa8','#c8dce8'],gnd:['#ecd08a','#d4b46a'],b1:'#3a8a5a',b2:'#2a7a4a',fl:'#ecd08a',p1:'#d8b86e',p2:'#fae6a8',rain:1},
+ stormsea:{sky:['#1a2030','#4a5a7a'],gnd:['#2a5a8a','#1a3a5a'],b1:'#2a3a4a',b2:'#1a2a3a',fl:'#2a5a8a',p1:'#4a4a5a',p2:'#7a7a8a',rain:1,spark:1},
+ sky:{sky:['#1a1a50','#6a5ab0'],gnd:['#e8e2fa','#c8c0e8'],b1:'#f4f0ff',b2:'#d8d0f0',fl:'#e8e2fa',p1:'#c8c0e8',p2:'#ffffff',starsky:1},
+ eclipse:{sky:['#05040f','#2a1a4a'],gnd:['#3a3060','#1a1430'],b1:'#2a2050',b2:'#1a1440',fl:'#3a3060',p1:'#2a2050',p2:'#5a4a8a',starsky:1,spark:1}};
+const LVL_MAX=60;
+function drawVeh(e,x,y){const r=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};
+ if(e.veh==='boat'){const bob=Math.floor(T/400)%2;shadow(x+16,y+15,16);
+  r(14,-14+bob,2,22,'#5a3a22');r(16,-13+bob,10,13,'#1d1b2e');r(17,-12+bob,8,11,'#f4f0e0');r(17,-6+bob,8,1,'#e84a3a');
+  r(1,6+bob,30,8,'#1d1b2e');r(2,7+bob,28,6,'#c87a3a');r(2,7+bob,28,2,'#e8a050');r(4,10+bob,24,1,'#8a4a1a');r(0,6+bob,3,3,'#1d1b2e');r(29,6+bob,3,3,'#1d1b2e');return}
+ const bob=Math.round(Math.sin(T/500)*1.5);shadow(x+16,y+15,10);
+ g.fillStyle='#1d1b2e';g.beginPath();g.ellipse(x+16,y-14+bob,13,14,0,0,TAU);g.fill();
+ const cols=['#e84a3a','#ffd84a','#3a8ad8','#ffd84a','#e84a3a'];for(let i=0;i<5;i++){g.fillStyle=cols[i];g.beginPath();g.ellipse(x+16,y-14+bob,12-i*2.4,13,0,0,TAU);g.fill()}
+ g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x+11,y-20+bob,3,5,0,0,TAU);g.fill();
+ r(10,-1+bob,1,6,'#5a3a22');r(21,-1+bob,1,6,'#5a3a22');r(9,5+bob,14,9,'#1d1b2e');r(10,6+bob,12,7,'#a8783a');r(10,8+bob,12,1,'#7a5228')}
+/* ---------- POZIOM TRENERA ---------- */
+const TR_MAX=20;
+const trNeed=L=>25*L*(L-1);                                  // doświadczenie potrzebne, żeby mieć poziom L
+const trLvl=()=>{const xp=(S.tr&&S.tr.xp)||0;let L=1;while(L<TR_MAX&&xp>=trNeed(L+1))L++;return L};
+const partyMax=()=>{const L=trLvl();return 3+(L>=5)+(L>=10)+(L>=15)};
+const expBonus=()=>1+.04*(trLvl()-1);
+function trGain(n){if(!S.tr)S.tr={xp:0,q:S.quest};const before=trLvl(),pm=partyMax();S.tr.xp+=n;const after=trLvl();
+ if(after>before){sfx('lvl');const more=partyMax()>pm;toast(`🎓 Poziom trenera ${after}!`+(more?` Drużyna: ${partyMax()} Gwiezdniaki!`:` Gwiezdniaki dostają +${Math.round((expBonus()-1)*100)}% dośw.`));
+  if(more)S.hints.slot=after}}
+function trainerScreen(){const L=trLvl(),xp=S.tr.xp,a=trNeed(L),b=trNeed(L+1),p=L>=TR_MAX?1:clamp((xp-a)/(b-a),0,1);
+ const next=[5,10,15].find(x=>x>L);
+ return showPanel(`<h2>🎓 Trener ${S.name}</h2><p style="font-size:3.4cqw;margin:.4cqw 0"><b>Poziom ${L}</b>${L>=TR_MAX?' (najwyższy!)':''}</p><div class="bar expBar"><i style="width:${p*100}%"></i></div>
+  <p class="small">${L>=TR_MAX?'Jesteś mistrzem trenerów!':`Do następnego poziomu: ${b-xp} pkt.`}</p>
+  <div class="qrow">🐾 Miejsc w drużynie: <b>${partyMax()}</b>${next?` (więcej na poziomie ${next})`:''}</div>
+  <div class="qrow">⭐ Bonus doświadczenia dla Gwiezdniaków: <b>+${Math.round((expBonus()-1)*100)}%</b></div>
+  <p class="small">Punkty trenera zdobywasz za uspokajanie i łapanie Gwiezdniaków, ratowanie rannych, zadania i alchemię. Im lepszy trener, tym więcej Gwiezdniaków możesz mieć w drużynie i tym szybciej rosną.</p>`)}
+
+/* ---------- JAGODY I ALCHEMIA ---------- */
+const BERRY_COL=['#e8343a','#3a6ae8','#ffcc2a'];let BERRY_GROUND='.';
+const BERRIES={jr:{n:'Malinka',i:'🔴',d:'Czerwona jagoda. Słodka i pożywna — składnik mikstur leczniczych.'},jb:{n:'Borówka',i:'🔵',d:'Niebieska jagoda. Dodaje sił — składnik toników.'},jz:{n:'Złotnica',i:'🟡',d:'Rzadka złota jagoda, która świeci jak gwiazdka. Składnik najlepszych eliksirów.'}};
+const POTIONS={potion:{n:'Mikstura lecznicza',i:'🧪',heal:80,d:'Leczy 80 PZ (także wyczerpanego Gwiezdniaka).'},tonic:{n:'Tonik mocy',i:'💙',heal:30,pp:1,d:'Przywraca wszystkie PP ataków i 30 PZ.'},elixir:{n:'Złoty eliksir',i:'💛',all:1,d:'Leczy w pełni całą drużynę — nawet wyczerpane Gwiezdniaki!'}};
+const RECIPES=[{k:'potion',need:{jr:3}},{k:'tonic',need:{jb:2,jr:1}},{k:'elixir',need:{jr:2,jb:2,jz:1}},{k:'lantern',need:{jz:1,jb:1},out:2}];
+const recName=r=>r.k==='lantern'?'🏮 Lampion Gwiezdny ×2':`${POTIONS[r.k].i} ${POTIONS[r.k].n}`;
+const recNeed=r=>Object.entries(r.need).map(([k,n])=>`${BERRIES[k].i}×${n}`).join(' ');
+const canCraft=r=>Object.entries(r.need).every(([k,n])=>(S.items[k]||0)>=n);
+const berryType=(x,y)=>{const h=hash2(x*3+11,y*5+7);return h<.55?'jr':h<.9?'jb':'jz'};
+function addBerry(k,n=1){S.items[k]=(S.items[k]||0)+n}
+async function pickBerries(x,y){const key=CUR+':'+x+','+y;
+ if(tileAt(x,y)==='ş'){await say(`Krzak jagód jest pusty. Jagody odrosną za ${Math.max(1,150-(S.steps-S.picked[key]))} kroków.`);return}
+ const k=berryType(x,y),n=k==='jz'?1:randi(2,3);addBerry(k,n);S.picked[key]=S.steps;sfx('catch');burst(x*16+8,y*16+6,BERRY_COL[['jr','jb','jz'].indexOf(k)],12,true);
+ await say(`Zrywasz jagody: ${BERRIES[k].i} ${BERRIES[k].n} × ${n}! (masz: ${S.items[k]})`);
+ if(!S.hints.berry){S.hints.berry=1;await say(S.items.kettle?'Z jagód ugotujesz mikstury: Menu → 🧪 Alchemia.':'Alchemiczka Zuzia w dżungli, na zachód od Stacji, wie, jak z jagód zrobić mikstury!')}
+ save()}
+async function alchemyScreen(){
+ if(!S.items.kettle){await say('Potrzebujesz kociołka alchemika. Alchemiczka Zuzia w dżungli ci go pokaże!');hideDlg();return}
+ let start=0;
+ while(true){const opts=RECIPES.map(r=>({label:`${recName(r)} <span style="color:#7a6a4a">— ${recNeed(r)}</span>`,disabled:!canCraft(r)}));opts.push({label:'Wróć'});
+  setDlg(`🧪 Kociołek alchemika. Masz: 🔴 ${S.items.jr||0} · 🔵 ${S.items.jb||0} · 🟡 ${S.items.jz||0}`);
+  const i=await choose(opts,{cls:'menuR',start,info:k=>k<RECIPES.length?(RECIPES[k].k==='lantern'?'Dwa Lampiony Gwiezdne do zapraszania Gwiezdniaków.':POTIONS[RECIPES[k].k].d)+(canCraft(RECIPES[k])?'':' (Brakuje jagód.)'):'Wróć do menu.',infoCls:'traitInfo'});
+  if(i<0||i===RECIPES.length){hideDlg();return}start=i;const r=RECIPES[i];if(!canCraft(r))continue;
+  for(const [k,n] of Object.entries(r.need))S.items[k]-=n;
+  if(r.k==='lantern')S.items.lantern+=r.out;else S.items[r.k]=(S.items[r.k]||0)+1;
+  sfx('heal');trGain(3);toast(`Bul, bul, bul... Gotowe: ${recName(r)}!`);save()}}
+async function usePotion(m,k,inBattle){const P0=POTIONS[k];
+ if(!S.items[k]){await say(`Nie masz: ${P0.n}.`,{auto:inBattle?1000:0});if(!inBattle)hideDlg();return false}
+ if(P0.all){const hurt=S.party.some(q=>q.hp<maxHp(q)||q.moves.some(x=>x.pp<MOVES[x.id].pp));if(!hurt){await say('Wszyscy są w pełni sił!',{auto:inBattle?1000:0});if(!inBattle)hideDlg();return false}
+  S.items[k]--;S.party.forEach(healMon);sfx('heal');if(inBattle){burst(BPOS.p.x,BPOS.p.y,'#ffe86a',20,true);updBoxes();await wait(500)}
+  await say('Złoty eliksir lśni... Cała drużyna jest w pełni sił! ✨',{auto:inBattle?1200:0});if(!inBattle)hideDlg();return true}
+ const lowPP=m.moves.some(x=>x.pp<MOVES[x.id].pp);
+ if(m.hp>=maxHp(m)&&!(P0.pp&&lowPP)){await say(`${nm(m)} ma pełne zdrowie.`,{auto:inBattle?1000:0});if(!inBattle)hideDlg();return false}
+ S.items[k]--;const before=Math.max(0,m.hp);m.hp=Math.min(maxHp(m),before+P0.heal);if(P0.pp)m.moves.forEach(x=>x.pp=MOVES[x.id].pp);sfx('heal');
+ if(inBattle){burst(BPOS.p.x,BPOS.p.y,'#8dffa8',16,true);updBoxes();await wait(500)}
+ await say(`${nm(m)} wypija: ${P0.n}! +${m.hp-before} PZ${P0.pp?' i pełne PP ataków':''}`,{auto:inBattle?1100:0});if(!inBattle)hideDlg();return true}
+
+/* ---------- POMOCNICY: PREZENTY I NAUCZYCIELE ATAKÓW ---------- */
+const TUTOR={ogien:['ognisty_pazur','lawa','meteor_ognia'],woda:['wodny_bicz','tsunami'],natura:['nasiona','gniew_lasu'],blyskawica:['iskrzacy_pazur','grzmot','wyladowanie'],
+ ziemia:['glazowy_grad','wstrzas_ziemi'],wiatr:['ostre_skrzydlo','obloki','cyklon'],swiatlo:['swietlisty_cios','krysztalowy_blask','gwiezdny_deszcz'],cien:['cienisty_skok','zacmienie'],
+ duch:['przenikniecie','echo','zjawa'],psychika:['kometa','sen_mocy','telekineza'],zwykly:['szybki_atak','mega_cios']};
+const BIG_LVL=30;const isBig=id=>MOVES[id].p>=95;
+// g = prezent za pierwszym razem; tutor = żywioły, których ataków uczy
+const HELPERS={
+ j_zuzia:{who:'Alchemiczka Zuzia',alch:1,hi:['Zuzia: Witaj! Jestem Zuzia, alchemiczka. Z jagód robię mikstury, które leczą lepiej niż zioła!','Zuzia: Jagody rosną na krzakach w każdej krainie. Podejdź do krzaka z kolorowymi kuleczkami i naciśnij Spację.','Zuzia: Proszę — oto mój zapasowy kociołek i trochę jagód na początek. Gotujesz w Menu → 🧪 Alchemia!'],
+  g:{kettle:1,jr:4,jb:2},tips:['Zuzia: 3 Malinki 🔴 = Mikstura lecznicza (80 PZ). Prościzna!','Zuzia: 2 Borówki 🔵 i 1 Malinka 🔴 = Tonik mocy. Przywraca siłę ataków!','Zuzia: Złoty eliksir leczy całą drużynę. Potrzebujesz do niego rzadkiej Złotnicy 🟡.','Zuzia: Złotnica i Borówka dają aż dwa Lampiony!','Zuzia: Zerwane krzaki odrastają po około 150 krokach.']},
+ j_wojtek:{who:'Leśnik Wojtek',tutor:['natura','zwykly'],hi:['Wojtek: Dzień dobry! Jestem leśnikiem. Znam stare sztuczki Gwiezdniaków Natury.']},
+ d_antek:{who:'Górnik Antek',tutor:['ziemia','swiatlo'],hi:['Antek: Szczęść Boże! Kopię tu skamieniałości. Mogę nauczyć twoje Gwiezdniaki ataków Ziemi i Światła.']},
+ d_nela:{who:'Podróżniczka Nela',hi:['Nela: Cześć! Zjeździłam całą pustynię na wielbłądzie. Weź to — na pewno ci się przyda!'],g:{lantern:5,jr:2},tips:['Nela: Piaskuny chowają się w suchej trawie. Woda jest na nie super skuteczna!','Nela: Gdy jest bardzo gorąco, odpocznij przy oazie.']},
+ m_felek:{who:'Ogrodnik Felek',tutor:['wiatr','psychika'],hi:['Felek: Witam, witam! Ogrodnik Felek. Wiatr i myśli — tego uczę Gwiezdniaki.']},
+ m_hala:{who:'Pani Halinka',hi:['Halinka: Jakie miłe dziecko! Proszę, oto słoik konfitur z leśnych jagód i coś na drogę.'],g:{jr:4,jb:3,herb:5},tips:['Halinka: Pszczoły Róży robią najlepszy miód na świecie!','Halinka: Ogień pokona ciernisty gąszcz. Pamiętaj!']},
+ s_marta:{who:'Rybaczka Marta',tutor:['woda','duch'],hi:['Marta: Ahoj! Łowię ryby na bagnie od lat. Nauczę twoje Gwiezdniaki ataków Wody i Duchów.']},
+ s_zenek:{who:'Dziadek Zenek',hi:['Zenek: Hej, młodzieży! Za moich czasów Gwiezdniaków nie było. Ale mikstury były! Masz, weź.'],g:{potion:3,jz:1},tips:['Zenek: Mikstury zrobisz z jagód. Złota jagoda to prawdziwy skarb!','Zenek: Duchy nie lubią światła. Zapamiętaj to sobie!']},
+ g_bolek:{who:'Ratownik Bolek',tutor:['ogien','blyskawica'],hi:['Bolek: Cześć! Jestem ratownikiem górskim. Uczę Gwiezdniaki ataków Ognia i Błyskawicy.']},
+ g_ula:{who:'Narciarka Ula',hi:['Ula: Hej! Właśnie zjechałam ze szczytu! Weź te pieczone ryby, ogrzeją cię.'],g:{cooked:4,jb:3},tips:['Ula: W zamieci tylko ciepło ognistego Gwiezdniaka cię uratuje!','Ula: Lodowe bloki topnieją od ognia.']},
+ v_ela:{who:'Hutniczka Ela',tutor:['ogien','ziemia'],hi:['Ela: Witaj w krainie ognia! Jestem hutniczką. Nauczę twoje Gwiezdniaki najgorętszych ataków.']},
+ v_piotrek:{who:'Wulkanolog Piotrek',hi:['Piotrek: O, ktoś nowy! Badam wulkan. Weź te mikstury — tu łatwo się poparzyć!'],g:{potion:3,tonic:2,jz:1},tips:['Piotrek: Lawę ostudzi tylko woda. Wodny Gwiezdniak da radę!','Piotrek: W gorącym źródle pływają Traszki. Uwielbiają ciepło!']},
+ c_mirek:{who:'Pustelnik Mirek',tutor:['cien','swiatlo'],hi:['Mirek: Ciii... W ciemności najlepiej się myśli. Nauczę cię ataków Cienia i Światła.']},
+ c_basia:{who:'Górniczka Basia',hi:['Basia: Uważaj na głowę! Masz, to dla ciebie — znalazłam je w szczelinie.'],g:{elixir:1,jz:2,lantern:5},tips:['Basia: Głazy kruszy Gwiezdniak Ziemi. Bum!','Basia: Kryształy świecą najmocniej w nocy.']},
+ i_roch:{who:'Kapitan Roch',tutor:['woda','blyskawica'],hi:['Roch: Ahoj, majtku! Kapitan Roch. Fale i pioruny — tego uczę na mojej wyspie.']},
+ i_mia:{who:'Plażowiczka Mia',hi:['Mia: Cześć! Zbieram muszelki i jagody. Weź trochę!'],g:{jr:5,jb:4,jz:2},tips:['Mia: Między wyspami trzeba płynąć. Wodny Gwiezdniak cię przeniesie!','Mia: Mewiki kradną kanapki. Uważaj!']},
+ n_gwidon:{who:'Mędrzec Gwidon',tutor:['duch','psychika','wiatr'],hi:['Gwidon: Witaj, młody Strażniku... Czekałem na ciebie. Nauczę twoje Gwiezdniaki dawnych, gwiezdnych ataków.']},
+ n_stella:{who:'Pilotka Stella',hi:['Stella: Hej! Przyleciałam tu szybowcem. Masz — to na najtrudniejszą walkę w życiu!'],g:{elixir:2,potion:3,tonic:2},tips:['Stella: Chmurowe przepaście przejdziesz po moście z obłoków. Zbuduje go Gwiezdniak Wiatru!','Stella: Zaćmion jest bardzo silny. Weź pełną drużynę!']},
+};
+const GIFT_N={kettle:'🧪 Kociołek alchemika',jr:'🔴 Malinka',jb:'🔵 Borówka',jz:'🟡 Złotnica',lantern:'🏮 Lampion Gwiezdny',herb:'🌿 Zioła lecznicze',potion:'🧪 Mikstura lecznicza',tonic:'💙 Tonik mocy',elixir:'💛 Złoty eliksir',cooked:'🍖 Pieczona ryba'};
+async function talkHelper(id){const H=HELPERS[id];if(!S.gifts)S.gifts={};
+ if(!S.gifts[id]){for(const l of H.hi)await say(l);S.gifts[id]=S.steps||1;
+  if(H.g){sfx('ok');const got=[];for(const [k,n] of Object.entries(H.g)){S.items[k]=(S.items[k]||0)+n;got.push(k==='kettle'?GIFT_N[k]:`${n} × ${GIFT_N[k]}`)}await say('Otrzymujesz: '+got.join(', ')+'!')}
+  save();if(!H.tutor)return}
+ if(H.tutor){await tutorMenu(id);return}
+ if(H.alch){const a=await ask(`${H.who.split(' ')[1]}: Co ugotujemy?`,['🧪 Alchemia','Porada','Do zobaczenia']);if(a===0){hideDlg();await alchemyScreen()}else if(a===1)await say(pick(H.tips));return}
+ if((S.steps||0)-S.gifts[id]>=300){S.gifts[id]=S.steps;const k=pick(['jr','jr','jb','jb','jz']),n=k==='jz'?1:2;addBerry(k,n);sfx('ok');
+  await say(`${H.who.split(' ')[1]}: O, znowu ty! Proszę — ${n} × ${GIFT_N[k]}.`);save();return}
+ await say(pick(H.tips))}
+async function tutorMenu(id){const H=HELPERS[id],who=H.who.split(' ')[1];
+ let el=H.tutor[0];
+ if(H.tutor.length>1){setDlg(`${who}: Ataków jakiego żywiołu mam uczyć?`);const i=await choose([...H.tutor.map(e=>`${EL[e].i} ${EL[e].n}`),'Do zobaczenia'],{cls:'menuR'});if(i<0||i>=H.tutor.length)return;el=H.tutor[i]}
+ const fit=S.party.filter(m=>el==='zwykly'||SPECIES[m.sp].el===el);
+ if(!fit.length){await say(`${who}: Te ataki są dla Gwiezdniaków żywiołu ${EL[el].i} ${EL[el].n}. Przyprowadź takiego w drużynie!`);return}
+ setDlg(`${who}: Którego Gwiezdniaka mam uczyć?`);const j=fit.length>1?await choose(fit.map(m=>({label:partyRow(m)})),{cls:'menuList',cols:2}):0;if(j<0)return;const m=fit[j];
+ const list=TUTOR[el];
+ setDlg(`${who}: Którego ataku ma się nauczyć ${nm(m)}?`);
+ const k=await choose([...list.map(mid=>{const v=MOVES[mid],lock=isBig(mid)&&m.lvl<BIG_LVL,has=m.moves.some(x=>x.id===mid);return{label:`<span class="dot" style="background:${EL[v.el].c}"></span> ${v.n}${has?' ✔':lock?' 🔒':''}`,disabled:lock||has}}),'Wróć'],
+  {cls:'menuR',info:q=>q<list.length?moveDesc(MOVES[list[q]])+(isBig(list[q])?` · tylko od poziomu ${BIG_LVL}`:''):'Wróć.',infoCls:'traitInfo'});
+ if(k<0||k>=list.length)return;hideDlg();
+ await say(`${who}: Uwaga, ${nm(m)}! Patrz i powtarzaj... Raz, dwa, trzy!`);await teach(m,list[k]);save()}
+/* ---------- NOWE KRAINY: opiekunowie, bossowie, dzikie Gwiezdniaki ---------- */
+Object.assign(KEEPERS,{
+ bogdan:{map:'volcano',q0:26,who:'Bogdan',gen:'Kowala Bogdana',shard:6,
+  intro:()=>[`Bogdan: Ho, ho! Gość w kuźni! Ty musisz być ${S.name}. Kowal Bogdan jestem.`,
+   'Bogdan: Od kiedy spadły tu meteory, wulkan się obudził. Gorąca lawa płynie rzeką i odcięła drogę do krateru.',
+   'Bogdan: W kraterze zamieszkał Lawogrzbiet — wielki żółw z wulkanem na skorupie. Na czole świeci mu mroczny kryształ.',
+   'Bogdan: Ale najpierw ranne Gwiezdniaki — chowają się w popiele i parzą sobie łapki. Uratuj trzy, a powiem ci, jak przejść przez lawę.'],
+  done:n=>[`Bogdan: ${n} uratowane! Złote serce masz, jak dobrze wykuta podkowa.`,
+   'Bogdan: Lawę ostudzi tylko woda. Wodny Gwiezdniak chluśnie na nią — i lawa zmieni się w twardy kamień!',
+   'Bogdan: Stań przed rzeką lawy i naciśnij Spację. Na Lawogrzbieta najlepsza jest Woda, Natura i Psychika.'],
+  gift(){S.items.potion=(S.items.potion||0)+2;return 'Otrzymujesz: 2 × Mikstura lecznicza (jeszcze ciepłe!)'},
+  bossToast:'Nowe zadanie: Ostudź lawę i znajdź Lawogrzbieta',
+  end:n=>['Bogdan: Lawa stygnie, wulkan zasypia! A Lawogrzbiet... drzemie jak kot na piecu!',
+   'Bogdan: Szósty Mroczny Odłamek. Józek mówi przez radio, że gwiezdna mapa z odłamków robi się coraz wyraźniejsza.',
+   'Bogdan: Następny sygnał dochodzi spod ziemi — z Kryształowych Jaskiń. Bartek zna drogę!'],
+  panel:n=>`<h2>⭐ KONIEC ETAPU 6: WULKAN ŻARU ⭐</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('volcano')} rannych Gwiezdniaków na wulkanie i ${G('uspokoiłeś','uspokoiłaś')} Lawogrzbieta.</p><p>Sześć odłamków... Gwiezdna mapa świeci coraz mocniej.</p><p><b>Następny przystanek: Kryształowe Jaskinie!</b> Porozmawiaj z Pilotem Bartkiem.</p>`,
+  next:'Nowe zadanie: Jedź z Bartkiem do Kryształowych Jaskiń',
+  menu:()=>`Bogdan: Ho, ho! Co tam, ${S.name}?`,
+  heal:'Bogdan: Zimna woda ze źródła i już po oparzeniach! Wszyscy zdrowi. Dorzuciłem Lampiony i Zioła (min. 5 sztuk).',
+  hint(n){if(S.quest===27)return n>=3?'Bogdan: Masz już 3 uratowane — chodź do kuźni!':`Bogdan: Szukaj rannych klawiszem [F]. Uratowane: ${n}/3.`;
+   if(S.quest===28)return 'Bogdan: Lawę ostudzi wodny Gwiezdniak. Krater jest na północy, za rzeką lawy. Na Lawogrzbieta: Woda, Natura, Psychika!';
+   return pick(['Bogdan: Tuptusie ryją w popiele. Zwykłe, ale silne jak dziki!','Bogdan: Piorunki latają nad kraterem. Ziemia jest na nie najlepsza.','Bogdan: W gorącym źródle można łowić ryby!','Bogdan: Hutniczka Ela nauczy twoje Gwiezdniaki gorących ataków.'])}},
+ iga:{map:'caves',q0:31,who:'Iga',gen:'Grotołazki Igi',shard:7,
+  intro:()=>[`Iga: Hej, ${S.name}! Uważaj na stalaktyty! Jestem Iga, grotołazka.`,
+   'Iga: W tych jaskiniach rosną kryształy, które świecą same z siebie. Ale od Deszczu Gwiazd świecą na fioletowo...',
+   'Iga: W Kryształowej Grocie na północy obudził się Kryształozaur. Ze złości zawalił korytarz wielkimi głazami!',
+   'Iga: Najpierw pomóż rannym Gwiezdniakom w ciemnych korytarzach. Uratuj trzy, a pokażę ci, jak przejść przez głazy.'],
+  done:n=>[`Iga: ${n} uratowane Gwiezdniaki! Super, jesteś ${G('prawdziwym grotołazem','prawdziwą grotołazką')}!`,
+   'Iga: Głazów nie da się przesunąć. Ale Gwiezdniak Ziemi rozkruszy je na drobny piasek!',
+   'Iga: Stań przed głazami i naciśnij Spację. Na Kryształozaura najlepszy jest Cień.'],
+  gift(){S.items.lantern+=5;S.items.jz=(S.items.jz||0)+1;return 'Otrzymujesz: 5 × Lampion Gwiezdny i 🟡 Złotnicę!'},
+  bossToast:'Nowe zadanie: Rozkrusz głazy i znajdź Kryształozaura',
+  end:n=>['Iga: Kryształy znów świecą na niebiesko! A Kryształozaur mruczy jak wielki kot.',
+   'Iga: Siódmy Mroczny Odłamek... Bogdan mówi, że na gwiezdnej mapie widać już morze i wyspy.',
+   'Iga: Następny sygnał dochodzi z Wysp Burz. Bartek ma tam łódkę!'],
+  panel:n=>`<h2>⭐ KONIEC ETAPU 7: KRYSZTAŁOWE JASKINIE ⭐</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('caves')} rannych Gwiezdniaków w jaskiniach i ${G('uspokoiłeś','uspokoiłaś')} Kryształozaura.</p><p>Siedem odłamków... Na mapie widać morze.</p><p><b>Następny przystanek: Wyspy Burz!</b> Porozmawiaj z Pilotem Bartkiem.</p>`,
+  next:'Nowe zadanie: Płyń z Bartkiem na Wyspy Burz',
+  menu:()=>`Iga: Hej, ${S.name}! Co potrzebujesz?`,
+  heal:'Iga: Ciepła herbata z termosu i już lepiej! Wszyscy zdrowi. Dorzuciłam Lampiony i Zioła (min. 5 sztuk).',
+  hint(n){if(S.quest===32)return n>=3?'Iga: Masz już 3 uratowane — wracaj do obozu!':`Iga: Szukaj rannych klawiszem [F]. Uratowane: ${n}/3.`;
+   if(S.quest===33)return 'Iga: Głazy rozkruszy Gwiezdniak Ziemi. Na Kryształozaura najlepszy jest Cień!';
+   return pick(['Iga: Nietoperki śpią do góry nogami. Cicho!','Iga: Na podziemnym jeziorze jest wysepka. Ktoś tam chyba leży...','Iga: Echowniki to duchy jaskiń. Zwykłe ataki ich nie ranią!','Iga: Pustelnik Mirek nauczy twoje Gwiezdniaki ataków Cienia i Światła.'])}},
+ staszek:{map:'islands',q0:36,who:'Staszek',gen:'Rybaka Staszka',shard:8,
+  intro:()=>[`Staszek: Ahoj! Witaj na Wyspach Burz, ${S.name}! Rybak Staszek jestem.`,
+   'Staszek: Odkąd spadły meteory, nad morzem cały czas grzmi. Ryby uciekły, a moja łódka stoi w porcie.',
+   'Staszek: Na Skale Sztormu, na północy, mieszka Burzogon — morski smok z piorunami w ogonie. Ma na czole mroczny kryształ.',
+   'Staszek: Ale najpierw ranne Gwiezdniaki na wyspach. Uratuj trzy, a powiem ci, jak dopłynąć do Skały Sztormu.'],
+  done:n=>[`Staszek: ${n} uratowane! Dzielny z ciebie ${G('marynarz','marynarka')}!`,
+   'Staszek: Do Skały Sztormu nie dojdziesz pieszo. Trzeba płynąć od wyspy do wyspy — na grzbiecie wodnego Gwiezdniaka!',
+   'Staszek: Po prostu wejdź do morza. Na Burzogona najlepsza jest Ziemia i Psychika.'],
+  gift(){S.items.tonic=(S.items.tonic||0)+2;S.items.cooked=(S.items.cooked||0)+3;return 'Otrzymujesz: 2 × Tonik mocy i 3 × Pieczona ryba!'},
+  bossToast:'Nowe zadanie: Dopłyń do Skały Sztormu',
+  end:n=>['Staszek: Burza ucichła! Słońce świeci, a ryby wracają do zatoki!',
+   'Staszek: Ósmy Mroczny Odłamek... Iga mówi, że gwiezdna mapa wskazuje teraz prosto w niebo!',
+   'Staszek: Ostatni sygnał dochodzi z Gwiezdnych Ruin, wysoko w chmurach. Bartek poleci tam balonem!'],
+  panel:n=>`<h2>⭐ KONIEC ETAPU 8: WYSPY BURZ ⭐</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('islands')} rannych Gwiezdniaków na wyspach i ${G('uspokoiłeś','uspokoiłaś')} Burzogona.</p><p>Osiem odłamków... Gwiezdna mapa wskazuje niebo.</p><p><b>Ostatni przystanek: Gwiezdne Ruiny!</b> Porozmawiaj z Pilotem Bartkiem.</p>`,
+  next:'Nowe zadanie: Leć z Bartkiem do Gwiezdnych Ruin',
+  menu:()=>`Staszek: Ahoj, ${S.name}! Czym mogę służyć?`,
+  heal:'Staszek: Ciepła zupa rybna i już jesteście jak nowi! Dorzuciłem Lampiony i Zioła (min. 5 sztuk).',
+  hint(n){if(S.quest===37)return n>=3?'Staszek: Masz już 3 uratowane — chodź do chatki!':`Staszek: Szukaj rannych klawiszem [F]. Uratowane: ${n}/3.`;
+   if(S.quest===38)return 'Staszek: Płyń z wodnym Gwiezdniakiem na północ, od wyspy do wyspy. Na Burzogona: Ziemia i Psychika!';
+   return pick(['Staszek: Mewiki kradną ryby z mojej łódki. Urwisy!','Staszek: Latarniki świecą w nocy jak małe latarnie morskie.','Staszek: Na małej wyspie na zachodzie ktoś leży w krzakach...','Staszek: Kapitan Roch nauczy twoje Gwiezdniaki ataków Wody i Błyskawicy.'])}},
+ lena:{map:'sky',q0:41,who:'Lena',gen:'Astronomki Leny',shard:9,
+  intro:()=>[`Lena: Witaj w Gwiezdnych Ruinach, ${S.name}. Jestem Lena, astronomka. Czekałam na ciebie...`,
+   'Lena: Te ruiny unoszą się w chmurach od tysięcy lat. Dawniej mieszkali tu Strażnicy Gwiazd.',
+   'Lena: W Gwiezdnej Świątyni na północy czeka Zaćmion — najsilniejszy ze wszystkich Gwiezdniaków. To z jego świątyni dochodzi ostatni sygnał.',
+   'Lena: Ale najpierw pomóż rannym Gwiezdniakom wśród obłoków. Uratuj trzy, a pokażę ci drogę przez chmurową przepaść.'],
+  done:n=>[`Lena: ${n} uratowane... Gwiazdy miały rację — jesteś ${G('tym Strażnikiem','tą Strażniczką')}, na którego czekały.`,
+   'Lena: Chmurowa przepaść jest bardzo głęboka. Ale Gwiezdniak Wiatru zbierze obłoki w mocny most!',
+   'Lena: Stań przed przepaścią i naciśnij Spację. Na Zaćmiona najlepsze jest Światło i Cień. Weź pełną drużynę!'],
+  gift(){S.items.elixir=(S.items.elixir||0)+1;S.items.lantern+=5;return 'Otrzymujesz: 💛 Złoty eliksir i 5 × Lampion Gwiezdny!'},
+  bossToast:'Nowe zadanie: Zbuduj most z obłoków i znajdź Zaćmiona',
+  end:n=>[`Lena: ${S.name}! Niebo jest czyste... i spójrz — Zaćmion uśmiecha się do gwiazd!`,
+   'Lena: Teraz wszystko rozumiem. Dawno temu w Zaćmiona uderzył wielki, mroczny meteor i rozpadł mu się na czole.',
+   'Lena: Zaćmion cierpiał tak bardzo, że jego krzyk strącił z nieba Deszcz Gwiazd. A z deszczem po całej krainie rozsypały się mroczne odłamki.',
+   'Lena: Nikt nie był zły. Każdy Gwiezdniak po prostu potrzebował pomocy. A ty ją przyniosłeś... wszystkim po kolei.',
+   'Lena: Dziewięć odłamków... Patrz! Świecą razem i zmieniają się w zwykłe, ciepłe światło gwiazd!'],
+  panel:n=>`<h2>🌟 KONIEC PRZYGODY: GWIEZDNE RUINY 🌟</h2><p>${G('Uratowałeś','Uratowałaś')} ${n} z ${injuredTotal('sky')} rannych Gwiezdniaków w ruinach i ${G('uspokoiłeś','uspokoiłaś')} Zaćmiona.</p><p>Dziewięć Mrocznych Odłamków znów świeci jasnym, gwiezdnym światłem. Tajemnica Deszczu Gwiazd jest rozwiązana!</p><p><b>Jesteś ${G('Mistrzem Strażników','Mistrzynią Strażników')}!</b></p><p>Graj dalej: odnajdź wszystkich rannych, złap wszystkie Gwiezdniaki, pomóż im osiągnąć trzecie formy i zdobądź 20. poziom trenera.</p>`,
+  next:'⭐ Wszystkie etapy ukończone!',
+  menu:()=>`Lena: Witaj, ${S.name}. W czym pomóc?`,
+  heal:'Lena: Gwiezdna herbata z miodem i już jesteście w pełni sił. Dorzuciłam Lampiony i Zioła (min. 5 sztuk).',
+  hint(n){if(S.quest===42)return n>=3?'Lena: Masz już 3 uratowane — wróć do obserwatorium!':`Lena: Szukaj rannych klawiszem [F]. Uratowane: ${n}/3.`;
+   if(S.quest===43)return 'Lena: Most z obłoków zbuduje Gwiezdniak Wiatru. Świątynia jest na samej północy. Na Zaćmiona: Światło i Cień!';
+   return pick(['Lena: Kometki lecą tak szybko, że zostawiają za sobą gwiezdny pył.','Lena: Promyki świecą jak poranne słońce.','Lena: Mędrzec Gwidon zna najstarsze gwiezdne ataki.','Lena: Pilotka Stella ma eliksiry na najtrudniejsze walki.'])}}});
+Object.assign(BOSS,{
+ lawogrzbiet:{pre:['Ziemia drży, a z krateru buchają kłęby dymu...','Z lawy wynurza się ogromny żółw z wulkanem na skorupie! Na jego czole pulsuje mroczny kryształ.'],ask:'Lawogrzbiet syczy jak gorący kamień. Walczysz?',
+  roar:'Lawogrzbiet ryczy! Wulkan na jego skorupie wybucha ogniem!',
+  calm:['Lawogrzbiet chowa łeb w skorupę i ciężko wzdycha...','Z jego czoła odpada mroczny kryształ. Lawa w kraterze powoli stygnie.'],got:'Otrzymujesz: szósty Mroczny Odłamek!',
+  twist:['Lawogrzbiet wysuwa łeb i patrzy na ciebie sennie.','Bez kryształu jest po prostu wielkim, ciepłym żółwiem, który lubi drzemki.'],
+  joinLvl:36,quest:29,toast:'Nowe zadanie: Wróć do Kowala Bogdana',last:'Zanieś szósty Mroczny Odłamek Kowalowi Bogdanowi do kuźni.'},
+ krysztalozaur:{pre:['Kryształy w grocie świecą coraz jaśniej, aż bolą oczy...','Spomiędzy nich wychodzi Kryształozaur! Na czole ma kryształ — ale ten jeden jest czarny.'],ask:'Kryształozaur dzwoni kolcami jak tysiąc dzwoneczków. Walczysz?',
+  roar:'Kryształozaur ryczy! Kryształy w grocie pękają od blasku!',
+  calm:['Kryształozaur przestaje świecić i kładzie się na ziemi...','Z jego czoła odpada mroczny kryształ. Grota wypełnia się łagodnym, niebieskim światłem.'],got:'Otrzymujesz: siódmy Mroczny Odłamek!',
+  twist:['Kryształozaur trąca cię nosem i cicho dzwoni kolcami.','To była jego kołysanka. Bez kryształu jest najłagodniejszym stworzeniem w jaskiniach.'],
+  joinLvl:41,quest:34,toast:'Nowe zadanie: Wróć do Grotołazki Igi',last:'Zanieś siódmy Mroczny Odłamek Grotołazce Idze do obozu.'},
+ burzogon:{pre:['Niebo nad Skałą Sztormu robi się czarne. Grzmi coraz głośniej...','Z fal wyskakuje morski smok! W jego ogonie trzaskają pioruny, a na czole pulsuje mroczny kryształ.'],ask:'Burzogon ryczy, a fale biją o skałę. Walczysz?',
+  roar:'Burzogon ryczy! Piorun uderza tuż obok!',
+  calm:['Burzogon przestaje się miotać i kładzie się na falach...','Z jego czoła odpada mroczny kryształ. Chmury się rozstępują.'],got:'Otrzymujesz: ósmy Mroczny Odłamek!',
+  twist:['Burzogon chlapie na ciebie wodą ogonem — chyba się bawi!','Nad morzem pojawia się tęcza. Burza była tylko jego bólem.'],
+  joinLvl:45,quest:39,toast:'Nowe zadanie: Wróć do Rybaka Staszka',last:'Zanieś ósmy Mroczny Odłamek Rybakowi Staszkowi do chatki.'},
+ zacmion:{pre:['W Gwiezdnej Świątyni nagle gaśnie całe światło...','Z ciemności wyłaniają się ogromne skrzydła. To Zaćmion! Na jego czole pulsuje największy mroczny kryształ ze wszystkich.'],ask:'Zaćmion zasłania skrzydłami gwiazdy. To ostatnia walka. Walczysz?',
+  roar:'Zaćmion ryczy! Niebo robi się zupełnie czarne!',
+  calm:['Zaćmion opuszcza skrzydła. Jego oczy z czerwonych stają się złote...','Z jego czoła odpada ogromny mroczny kryształ. Gwiazdy znów świecą!'],got:'Otrzymujesz: dziewiąty, ostatni Mroczny Odłamek!',
+  twist:['Zaćmion pochyla przed tobą łeb, jakby chciał powiedzieć „dziękuję”.','Ten kryształ sprawiał mu ból od bardzo, bardzo dawna...'],
+  joinLvl:51,quest:44,toast:'Nowe zadanie: Wróć do Astronomki Leny',last:'Zanieś ostatni Mroczny Odłamek Astronomce Lenie do obserwatorium.'}});
+Object.assign(WILD,{
+ volcano:{split:25,
+  n:[['piorunek',20,32,34],['traszka',18,32,34],['lawik',16,32,34],['tuptus',16,32,34],['magmak',14,32,34],['glazik',10,32,34],['gromptak',3,35,36],['wulkanor',3,35,36]],
+  s:[['tuptus',24,29,31],['magmak',20,29,31],['zarek',18,29,31],['piorunek',16,29,31],['glazik',12,29,32],['lawik',10,30,32]]},
+ caves:{split:25,
+  n:[['nietoperek',22,36,38],['echownik',20,36,38],['krysztalek',18,36,38],['kretus',16,36,38],['mglik',10,36,38],['glazor',4,38,39],['mrokotor',4,38,39]],
+  s:[['kretus',24,33,35],['nietoperek',22,33,35],['krysztalek',18,33,35],['glazik',16,33,36],['echownik',12,34,36],['mrokot',8,34,36]]},
+ islands:{split:26,
+  n:[['mewik',22,40,42],['elektrusz',20,40,42],['latarnik',18,40,42],['kokosik',16,40,42],['krabol',10,40,42],['mewolot',3,42,43],['gromowegorz',3,42,43]],
+  s:[['kokosik',26,37,39],['mewik',24,37,39],['krabol',16,37,39],['elektrusz',16,37,40],['latarnik',12,38,40],['pierzak',6,37,40]]},
+ sky:{split:28,
+  n:[['kometka',22,44,46],['promyk',20,44,46],['chmurek',18,44,46],['ogoniak',16,44,46],['lumek',10,44,46],['lumina',4,46,47],['wichrolot',4,46,47]],
+  s:[['ogoniak',24,41,43],['chmurek',22,41,43],['promyk',18,41,43],['kometka',14,41,44],['pierzak',12,41,43],['sowik',10,42,44]]}});
+Object.assign(WATER,{volcano:[['traszka',35,30,33],['rybik',25,30,33],['krabol',20,30,33],['lawik',20,30,33]],
+ caves:[['rybik',30,34,37],['meduzka',30,34,37],['krabol',25,34,37],['meduzja',15,36,38]],
+ islands:[['elektrusz',25,38,41],['rybik',20,38,41],['meduzka',20,38,41],['krabol',20,38,41],['szczupior',10,40,42],['gromowegorz',5,42,43]]});
+// starter: dwa niewybrane uciekły do dżungli — jeden w trawę przy Stacji (południe), drugi za rzekę (północ, silniejszy)
+function starterSplit(){if(!S.starter)return null;const north=S.starter==='iskrzyk'?'kropelek':'iskrzyk';return{north,south:STARTERS.find(k=>k!==S.starter&&k!==north)}}
+function wildTable(){const w=WILD[CUR];if(!w)return null;const n=P.y<w.split,tbl=n?w.n:w.s;
+ if(CUR!=='jungle'){return tbl}const ss=starterSplit();if(!ss)return tbl;
+ return n?[...tbl,[ss.north,10,7,9]]:[...tbl.filter(r=>!STARTERS.includes(r[0])),[ss.south,10,3,5]]}
+DEST.push({id:'volcano',at:[5,32,'right']},{id:'caves',at:[5,33,'right']},{id:'islands',at:[5,33,'right']},{id:'sky',at:[5,36,'right']});
+const VEH={islands:'⛵',sky:'🎈'};
+Object.assign(ARRIVE,{
+ volcano:[25,26,['Bartek: Wulkan Żaru! Czujesz? Nawet powietrze jest gorące!','Bartek: Kuźnia Kowala Bogdana stoi przy drodze, na wschód stąd.'],'Nowe zadanie: Znajdź Kowala Bogdana'],
+ caves:[30,31,['Bartek: Kryształowe Jaskinie... Ale tu ciemno! Dobrze, że kryształy świecą.','Bartek: Obóz Grotołazki Igi jest przy drodze, na wschód stąd.'],'Nowe zadanie: Znajdź Grotołazkę Igę'],
+ islands:[35,36,['Bartek: Ahoj! Wyspy Burz! Dalej moja łódka nie popłynie — za duże fale.','Bartek: Chatka Rybaka Staszka jest przy przystani, na wschód stąd.'],'Nowe zadanie: Znajdź Rybaka Staszka'],
+ sky:[40,41,['Bartek: Wylądowaliśmy! Gwiezdne Ruiny... Jesteśmy ponad chmurami!','Bartek: Obserwatorium Astronomki Leny stoi przy drodze, na wschód stąd.'],'Nowe zadanie: Znajdź Astronomkę Lenę']});
+Object.assign(BOSS_ID,{volcano:'v_boss',caves:'c_boss',islands:'i_boss',sky:'n_boss'});
+OUT_MAPS.push('volcano','caves','islands','sky');
+Object.assign(ICON,{volcano:'🌋',caves:'💎',islands:'🏝️',sky:'🌌'});
+Object.assign(LOOKS,{
+ bogdan:{skin:'#d9a070',hair:'#2a1a10',shirt:'#5a4a42',pants:'#3a2a22',coat:1},
+ iga:{skin:'#f0c8a0',hair:'#3a2a1a',shirt:'#e86a2a',pants:'#4a4a5a',girl:1,cap:'#ffd84a'},
+ staszek:{skin:'#e0a878',hair:'#e8e8e8',shirt:'#2a4a8a',pants:'#e8dcc0',cap:'#ffffff'},
+ lena:{skin:'#f0c8a0',hair:'#1a1a3a',shirt:'#4a3a8a',pants:'#2a2a5a',girl:1,coat:1,bow:'#ffd84a'},
+ zuzia:{skin:'#f0c8a0',hair:'#a83a6a',shirt:'#8a4ac8',pants:'#4a2a6a',girl:1,hat:'#5a3a8a'},
+ wojtek:{skin:'#e0a878',hair:'#6a4a2a',shirt:'#3a6a2a',pants:'#5a4a2a',hat:'#4a5a2a'},
+ antek:{skin:'#d9a070',hair:'#2a2a2a',shirt:'#c88a3a',pants:'#4a4a4a',cap:'#ffd84a'},
+ nela:{skin:'#e8b890',hair:'#d8b060',shirt:'#e8e0c0',pants:'#8a6a3a',girl:1,hat:'#c8a060'},
+ felek:{skin:'#e8b890',hair:'#8a5a2a',shirt:'#5aa84a',pants:'#3a5a8a',hat:'#e8d080'},
+ hala:{skin:'#f0c8a0',hair:'#c8c8c8',shirt:'#e86a8a',pants:'#7a4a5a',girl:1,bow:'#ffffff'},
+ marta:{skin:'#e0a878',hair:'#4a3a2a',shirt:'#e8c83a',pants:'#3a4a5a',girl:1,hat:'#e8c83a'},
+ zenek:{skin:'#e8b890',hair:'#f0f0f0',shirt:'#6a5a4a',pants:'#3a3a3a',cap:'#4a3a2a'},
+ bolek:{skin:'#e8b890',hair:'#3a2a1a',shirt:'#e83a3a',pants:'#2a2a4a',cap:'#e83a3a'},
+ ula:{skin:'#f0c8a0',hair:'#e8c860',shirt:'#3ac8e8',pants:'#2a4a8a',girl:1,cap:'#ff6aa8'},
+ ela:{skin:'#d9a070',hair:'#8a2a1a',shirt:'#8a8a9a',pants:'#3a3a3a',girl:1,cap:'#e86a2a'},
+ piotrek:{skin:'#e8b890',hair:'#5a3a1a',shirt:'#e8e0d0',pants:'#5a5a5a',coat:1,cap:'#e8a83a'},
+ mirek:{skin:'#e0b090',hair:'#9a9a9a',shirt:'#3a3a5a',pants:'#2a2a3a',coat:1},
+ basia:{skin:'#f0c8a0',hair:'#6a3a1a',shirt:'#5a6a4a',pants:'#4a4a3a',girl:1,cap:'#ffd84a'},
+ roch:{skin:'#d9a070',hair:'#2a2a2a',shirt:'#1a2a5a',pants:'#1a1a3a',hat:'#1a1a3a'},
+ mia:{skin:'#e0a878',hair:'#2a1a10',shirt:'#ff8ab0',pants:'#3ac8c8',girl:1,bow:'#ff6a3a'},
+ gwidon:{skin:'#e8c8a8',hair:'#ffffff',shirt:'#6a4aa8',pants:'#4a3a7a',coat:1,hat:'#3a2a6a'},
+ stella:{skin:'#f0c8a0',hair:'#e8a83a',shirt:'#6a7a5a',pants:'#4a4a3a',girl:1,cap:'#8a5a2a'}});
+// jagodowe krzaki w dawnych krainach: tylko na otwartym terenie (wszyscy sąsiedzi przechodni), więc nic nie zagradzają
+function addBerryBushes(md,n,seed){const W0=md.W,H0=md.H,m=md.map,R0=mulberry32(seed),occ=new Set();
+ for(const e of md.ents)for(let i=-1;i<=(e.w||1);i++)for(let d=-1;d<=1;d++)occ.add((e.x+i)+','+(e.y+d));
+ const cand=[];for(let y=2;y<H0-2;y++)for(let x=2;x<W0-2;x++){if(m[y][x]!==md.ground||occ.has(x+','+y))continue;let ok=true;
+  for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++)if(!PASS.includes(m[y+dy][x+dx])||m[y+dy][x+dx]==='='){ok=false;break}
+  if(ok)cand.push([x,y,R0()])}
+ cand.sort((a,b)=>a[2]-b[2]);const got=[];
+ for(const [x,y] of cand){if(got.length>=n)break;if(got.some(([a,b])=>Math.hypot(a-x,b-y)<9))continue;got.push([x,y]);m[y][x]='ß'}}
 function drawBattle(){
  const boss=B&&B.boss,th=BTH[boss?(MD.bthBoss||'crater'):(B&&B.water?'lake':(MD.bth||'jungle'))]||BTH.jungle;
  const gr=g.createLinearGradient(0,0,0,160);
@@ -2431,6 +3348,10 @@ function drawBattle(){
  if(th.snow){g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<34;i++){const x=((i*61+T*.012*(2+i%3))%250)-5,y=((i*43+T*.03*(1+i%2))%170)-5;g.fillRect(x|0,y|0,i%4?1:2,i%4?1:2)}}
  if(th.petals){g.fillStyle='rgba(255,160,205,.9)';for(let i=0;i<12;i++){const x=((i*71+T*.02*(1+i%3))%250)-5,y=((i*37+T*.015+Math.sin(T/600+i)*6)%170)-5;g.fillRect(x|0,y|0,2,1)}}
  if(th.fog){g.fillStyle='rgba(230,240,235,.13)';for(let i=0;i<6;i++){const x=((i*97+T*.01*(1+i%2))%340)-50,y=40+(i*41)%110;g.beginPath();g.ellipse(x,y,60,12,0,0,TAU);g.fill()}}
+ if(th.ember)for(let i=0;i<16;i++){const x=((i*67+Math.sin(T/900+i)*8)%250)-5,y=160-((i*41+T*.03*(1+i%3))%170);g.fillStyle=i%3?'rgba(255,140,40,.85)':'rgba(255,220,90,.9)';g.fillRect(x|0,y|0,1,1+(i%2))}
+ if(th.rain){g.strokeStyle='rgba(210,230,255,.5)';g.lineWidth=1;g.beginPath();for(let i=0;i<30;i++){const x=((i*47+T*.09)%270)-15,y=((i*31+T*.22)%180)-10;g.moveTo(x,y);g.lineTo(x-3,y+7)}g.stroke()}
+ if(th.crystal)for(let i=0;i<10;i++){g.fillStyle=`rgba(120,220,255,${.3+.5*Math.abs(Math.sin(T/500+i))})`;g.fillRect((i*29+7)%240,(i*17+6)%50,1,2)}
+ if(th.starsky)for(let i=0;i<24;i++){g.fillStyle=`rgba(255,255,255,${.3+.6*Math.abs(Math.sin(T/700+i*1.3))})`;g.fillRect((i*41+3)%240,(i*13+2)%46,1,1)}
  drawLantern();drawParts();}
 function drawMon(img,cx,by,sc,flip,st){if(!st.show||st.alpha<=0||st.scale<=0)return;g.save();g.globalAlpha=st.alpha;const s=Math.round(64*sc*st.scale);
  const x=Math.round(cx+st.dx),y=Math.round(by+st.dy-s);if(flip){g.translate(x,0);g.scale(-1,1);g.drawImage(img,-s/2,y,s,s)}else g.drawImage(img,x-s/2,y,s,s);g.restore()}
@@ -2499,6 +3420,7 @@ async function newGame(){
  await say('Sterowanie: strzałki lub WASD — chodzenie · Spacja — rozmowa · M — menu · F — szukanie.');
  save()}
 for(const k in MAPS)MAPS[k].build(MAPS[k]);
+for(const [k,n] of [['jungle',4],['desert',3],['meadow',4],['swamp',3],['mountains',3]])addBerryBushes(MAPS[k],n,k.length*977+13);
 useMap('jungle');syncEnts();
 addEventListener('beforeunload',()=>{if(state.mode==='world')save();cloudFlush(true)});
 requestAnimationFrame(loop);
